@@ -1,15 +1,1 @@
-<Solution>
-  <Configurations>
-    <Platform Name="x64" />
-    <Platform Name="x86" />
-  </Configurations>
-  <Folder Name="/graphics/">
-    <Project Path="graphics/graphics.vcxproj" Id="432bc4a1-904a-432e-b2f9-0be93422a351" />
-    <Project Path="graphics_proj/graphics_proj.vcxitems" Id="80746a20-278d-4b7a-8adc-24942a164426" />
-  </Folder>
-  <Folder Name="/runtime/">
-    <Project Path="runtime_proj/runtime_proj.vcxitems" Id="be807d9b-828e-4612-b559-072033965b8f" />
-    <Project Path="runtime_win32/runtime_win32.vcxproj" Id="f8db8f69-3537-459b-9947-c599f931b20c" />
-  </Folder>
-  <Project Path="SDL3-3.4.16/VisualC/SDL/SDL.vcxproj" Id="81ce8daf-ebb2-4761-8e45-b71abcca8c68" />
-</Solution>
+<Solution />
