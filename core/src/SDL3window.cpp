@@ -3,6 +3,7 @@
 
 #include <core/window.h>
 #include <SDL3/SDL.h>
+#include <core/corertdebug.h>
 
 struct InternalWindowPackage {
 #ifdef SC_WINDOWS
@@ -12,17 +13,23 @@ struct InternalWindowPackage {
 	bool m_ShouldClose;
 };
 
-void scythe::Window::Create(const char* aTitle, uint32 aWidth, uint32 aHeight)
+bool scythe::Window::Create(const char* aTitle, uint32 aWidth, uint32 aHeight)
 {
 	p_Package = sc_alloc(sizeof(InternalWindowPackage));
 	InternalWindowPackage* p_Iwp = ((InternalWindowPackage*)p_Package);
 	p_Iwp->m_ShouldClose = false;
 	p_Iwp->p_SdlWindow = SDL_CreateWindow(aTitle, aWidth, aHeight, 0);
+	if (!p_Iwp->p_SdlWindow) {
+		SC_LOG("Window creation failed");
+		SC_LOG(SDL_GetError());
+		return false;
+	}
 #ifdef SC_WINDOWS
 	p_Iwp->p_NativeWindowsWindow = SDL_GetPointerProperty(SDL_GetWindowProperties(p_Iwp->p_SdlWindow), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
 #else
 	p_Iwp->p_NativeWindowsWindow = NULL;
 #endif // SC_WINDOWS
+	return true;
 }
 
 void scythe::Window::BeginFrame()

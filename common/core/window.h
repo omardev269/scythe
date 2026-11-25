@@ -8,7 +8,7 @@ namespace scythe {
 	class Window {
 		void* p_Package;
 	public:
-		void Create(const char* aTitle, uint32 aWidth, uint32 aHeight);
+		bool Create(const char* aTitle, uint32 aWidth, uint32 aHeight);
 		void BeginFrame();
 		void EndFrame();
 		bool ShouldClose();

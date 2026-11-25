@@ -27,6 +27,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\common\core\window.h">
       <Filter>window</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\common\core\win32debug.h">
+      <Filter>bare_debug</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)src\alloc.c">
@@ -40,6 +43,9 @@
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)src\windowlifetime.c">
       <Filter>window</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\corertdebug.c">
+      <Filter>bare_debug</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
