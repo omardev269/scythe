@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="entrypoint">
+      <UniqueIdentifier>{12d34d77-193e-4374-9f75-2391223d962f}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\runtime_win32\src\entry.cpp">
+      <Filter>entrypoint</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>

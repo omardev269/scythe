@@ -1,1 +1,21 @@
-<Solution />
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/core stuff/">
+    <Project Path="core/core.vcxitems" Id="b8d2dbe5-73bf-4def-80a3-b15a73e877e2" />
+    <Project Path="core_win32/core_win32.vcxproj" Id="d7d300aa-4907-4073-b643-8460eb27b3e4" />
+  </Folder>
+  <Folder Name="/graphics stuff/">
+    <Project Path="graphics/graphics.vcxitems" Id="5a2109b5-30ad-4727-a80f-8b57f08822b8" />
+    <Project Path="graphics_win32/graphics_win32.vcxproj" Id="f5358bf0-a27f-4034-9692-c6378ffcff0b" />
+  </Folder>
+  <Folder Name="/runtime stuff/">
+    <Project Path="runtime/runtime.vcxitems" Id="902a2462-7f99-4e20-b2b6-a1b4b02eeb1b" />
+    <Project Path="runtime_win32/runtime_win32.vcxproj" Id="d4f1c4c0-fe0b-42d3-9464-32cd8bd70109" />
+  </Folder>
+  <Folder Name="/SDL3 stuff/">
+    <Project Path="SDL3-3.4.20/VisualC/SDL/SDL.vcxproj" Id="81ce8daf-ebb2-4761-8e45-b71abcca8c68" />
+  </Folder>
+</Solution>

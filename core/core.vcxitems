@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup Label="Globals">
+    <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
+    <HasSharedItems>true</HasSharedItems>
+    <ItemsProjectGuid>{b8d2dbe5-73bf-4def-80a3-b15a73e877e2}</ItemsProjectGuid>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories);$(MSBuildThisFileDirectory)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ProjectCapability Include="SourceItemsFromImports" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\common\core\core.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\common\core\corertdebug.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\common\core\stdlib.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\common\core\window.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\common\core\Windows.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\alloc.c" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\coreclifetime.c" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\SDL3window.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\windowlifetime.c" />
+  </ItemGroup>
+</Project>
