@@ -11,14 +11,18 @@ struct InternalWindowPackage {
 #endif // SC_WINDOWS
 	SDL_Window* p_SdlWindow;
 	bool m_ShouldClose;
+	bool m_SizeChanged;
 };
 
 bool scythe::Window::Create(const char* aTitle, uint32 aWidth, uint32 aHeight)
 {
+	
 	p_Package = sc_alloc(sizeof(InternalWindowPackage));
+	
 	InternalWindowPackage* p_Iwp = ((InternalWindowPackage*)p_Package);
 	p_Iwp->m_ShouldClose = false;
-	p_Iwp->p_SdlWindow = SDL_CreateWindow(aTitle, aWidth, aHeight, 0);
+	p_Iwp->m_SizeChanged = false;
+	p_Iwp->p_SdlWindow = SDL_CreateWindow(aTitle, aWidth, aHeight, SDL_WINDOW_RESIZABLE);
 	if (!p_Iwp->p_SdlWindow) {
 		SC_LOG("Window creation failed");
 		SC_LOG(SDL_GetError());
@@ -36,10 +40,19 @@ void scythe::Window::BeginFrame()
 {
 	InternalWindowPackage* p_Iwp = ((InternalWindowPackage*)p_Package);
 	p_Iwp->m_ShouldClose = false;
+	p_Iwp->m_SizeChanged = false;
 	SDL_Event m_Event;
 	while (SDL_PollEvent(&m_Event)) {
 		if (m_Event.type == SDL_EVENT_QUIT) {
 			p_Iwp->m_ShouldClose = true;
+		}
+		else if (m_Event.type == SDL_EVENT_WINDOW_RESIZED) {
+			int32 m_Width;
+			int32 m_Height;
+			SDL_GetWindowSizeInPixels(p_Iwp->p_SdlWindow, &m_Width, &m_Height);
+			if (m_Width != 0 && m_Height != 0) { /* sometimes (0,0) means minimized, so in this case the size technically didn't change */
+				p_Iwp->m_SizeChanged = true;
+			}
 		}
 	}
 }
@@ -55,6 +68,12 @@ bool scythe::Window::ShouldClose()
 	return p_Iwp->m_ShouldClose;
 }
 
+bool scythe::Window::HasSizeChanged()
+{
+	InternalWindowPackage* p_Iwp = ((InternalWindowPackage*)p_Package);
+	return p_Iwp->m_SizeChanged;
+}
+
 void* scythe::Window::GetNativeWindow()
 {
 	InternalWindowPackage* p_Iwp = ((InternalWindowPackage*)p_Package);
@@ -63,8 +82,13 @@ void* scythe::Window::GetNativeWindow()
 
 void scythe::Window::Dismiss()
 {
-	SDL_DestroyWindow(((InternalWindowPackage*)p_Package)->p_SdlWindow);
 	InternalWindowPackage* p_Iwp = ((InternalWindowPackage*)p_Package);
-	p_Iwp->m_ShouldClose = true;
+	if (p_Iwp) {
+		if (p_Iwp->p_SdlWindow) {
+			SDL_DestroyWindow(p_Iwp->p_SdlWindow);
+		}
+		sc_free(p_Iwp);
+		p_Package = NULL;
+	}
 	sc_free(this);
 }

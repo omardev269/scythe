@@ -12,6 +12,7 @@ namespace scythe {
 		void BeginFrame();
 		void EndFrame();
 		bool ShouldClose();
+		bool HasSizeChanged();
 		void* GetNativeWindow();
 		void Dismiss();
 	};

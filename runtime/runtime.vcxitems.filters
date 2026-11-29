@@ -1,13 +1,22 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="entrypoint">
-      <UniqueIdentifier>{12d34d77-193e-4374-9f75-2391223d962f}</UniqueIdentifier>
-    </Filter>
+    <Filter Include="entrypoint"><UniqueIdentifier>{12d34d77-193e-4374-9f75-2391223d962f}</UniqueIdentifier></Filter>
+    <Filter Include="game"><UniqueIdentifier>{d3432b53-3bd4-43b0-a5e6-17b5c42e7901}</UniqueIdentifier></Filter>
+    <Filter Include="schedule"><UniqueIdentifier>{569ff121-ad90-4c87-870a-92e4961a3e45}</UniqueIdentifier></Filter>
+    <Filter Include="time"><UniqueIdentifier>{1ee81cca-7426-41b0-a5a2-f9ce0d4cc59a}</UniqueIdentifier></Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="$(MSBuildThisFileDirectory)..\runtime_win32\src\entry.cpp">
-      <Filter>entrypoint</Filter>
-    </ClCompile>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\common\runtime\exposition.h"><Filter>game</Filter></ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\common\runtime\game.h"><Filter>game</Filter></ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\common\runtime\schedule.h"><Filter>schedule</Filter></ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\common\runtime\time.h"><Filter>time</Filter></ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)src\timeint.h"><Filter>time</Filter></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\entrypoint.cpp"><Filter>entrypoint</Filter></ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\game.cpp"><Filter>game</Filter></ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\schedule.cpp"><Filter>schedule</Filter></ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\win32_time.c"><Filter>time</Filter></ClCompile>
   </ItemGroup>
 </Project>

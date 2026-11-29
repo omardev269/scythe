@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup Label="Globals">
     <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
@@ -14,12 +14,12 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="$(MSBuildThisFileDirectory)src\d3d11device.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)src\IDevice.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\d3d11graphicsdevice.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\IGraphicsDevice.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\common\graphics\graphicsCore.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)..\common\graphics\IDevice.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)src\d3d11device.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\common\graphics\IGraphicsDevice.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)src\d3d11graphicsdevice.h" />
   </ItemGroup>
 </Project>

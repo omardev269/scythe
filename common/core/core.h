@@ -16,6 +16,42 @@ typedef int32_t int32;
 typedef int64_t int64;
 typedef float float32;
 typedef double float64;
+typedef struct matrix4x4 {
+	float32 m[16];
+} matrix4x4;
+typedef struct float2 {
+	float32 x, y;
+} float2;
+typedef struct float3 {
+	float32 x, y, z;
+} float3;
+#if defined(_MSC_VER)
+typedef struct __declspec(align(16)) float4 {
+#elif defined(__GNUC__) || defined(__clang__) || defined(__TINYC__)
+typedef struct __attribute__((aligned(16))) float4 {
+#else
+#error A 16-byte struct alignment attribute is required for float4
+#endif
+	float32 x, y, z, w;
+} float4;
+typedef struct int2 {
+	int32 x, y;
+} int2;
+typedef struct int3 {
+	int32 x, y, z;
+} int3;
+typedef struct int4 {
+	int32 x, y, z, w;
+} int4;
+typedef struct uint2 {
+	uint32 x, y;
+} uint2;
+typedef struct uint3 {
+	uint32 x, y, z;
+} uint3;
+typedef struct uint4 {
+	uint32 x, y, z, w;
+} uint4;
 #if defined(_M_X64) || defined(__x86_64__) || defined(__ppc64__) || defined(__aarch64__) || defined(_M_AMD64) || defined(_M_IA64) || defined(__ARM_ARCH_ISA_A64) || defined(_M_ARM64)
 #define SC_64BIT
 typedef uint64 ulargeint;
