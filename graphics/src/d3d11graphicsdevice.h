@@ -3,7 +3,7 @@
 
 #ifndef SC_D3D11GRAPHICSDEVICE_H
 #define SC_D3D11GRAPHICSDEVICE_H
-#include <graphics/IGraphicsDevice.h>
+#include <graphics/IGraphicsDevice.h>D3D11_GRAPHICS_DEVIC
 #ifdef SC_ALLOW_D3D11
 #include <core/Windows.h>
 #include <d3d11.h>
@@ -13,7 +13,7 @@ namespace scythe {
 		std::unique_lock<std::mutex> h_Lock;
 		ID3D11DeviceContext* i_Context;
 	};
-	enum class D3D11_GRAPHICS_DEVICE_POINTER_TYPE_TO_GET {
+	enum class D3D11_GRAPHICS_DEVICE_POINTER_TO_GET {
 		D3D11_GRAPHICS_DEVICE_CONTEXT
 	};
 	enum class D3D11_GRAPHICS_DEVICE_UINT64_TO_GET {
@@ -75,7 +75,7 @@ namespace scythe {
 		D3D11_VIEWPORT GetViewport() const { return m_Viewport; }
 		ID3D11RenderTargetView* GetMasterRenderTargetView() const { return i_MasterRtv; }
 		ID3D11DepthStencilView* GetDepthStencilView() const { return i_DepthStencilView; }
-		D3D11Context GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TYPE_TO_GET aType);
+		D3D11Context GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET aType);
 		void DisarmContext(D3D11Context& aContext) { aContext.h_Lock.unlock(); aContext.i_Context = NULL; }
 		void SetDepth(bool aEnabled);
 		bool IsWarp() const { return m_Warp; }

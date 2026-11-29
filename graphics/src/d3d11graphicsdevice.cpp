@@ -252,7 +252,6 @@ SC_SPECIAL_STATIC bool OnWindowResize(HWND ahWindow, IDXGIFactory* aiFactory, ID
 	if (!m_Width || !m_Height) {
 		return false;
 	}
-	aiContext->ClearState();
 	if (*apiRenderTargetView) {
 		(*apiRenderTargetView)->Release();
 		*apiRenderTargetView = NULL;
@@ -331,9 +330,9 @@ void scythe::D3D11GraphicsDevice::BindDeviceDefaults(ID3D11DeviceContext* aiCont
 	aiContext->OMSetBlendState(i_TransparencyBlendState, NULL, 0xFFFFFFFF);
 	aiContext->OMSetDepthStencilState(i_DepthStencilStateEnabled, 0);
 }
-scythe::D3D11Context scythe::D3D11GraphicsDevice::GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TYPE_TO_GET aType) {
+scythe::D3D11Context scythe::D3D11GraphicsDevice::GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET aType) {
 	switch (aType) {
-	case ::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TYPE_TO_GET::D3D11_GRAPHICS_DEVICE_CONTEXT:
+	case ::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_CONTEXT:
 		return GetContext();
 	}
 	return D3D11Context{ std::unique_lock<std::mutex>(), NULL };
