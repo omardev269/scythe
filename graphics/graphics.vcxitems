@@ -16,10 +16,21 @@
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)src\d3d11graphicsdevice.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\IGraphicsDevice.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\d3d11graphicsscene.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\IGraphicsScene.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\d3d11albedographicspipeline.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\d3d11phonggraphicspipeline.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\IGraphicsPipeline.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\common\graphics\graphicsCore.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\common\graphics\IGraphicsDevice.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\common\graphics\IGraphicsScene.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\common\graphics\IGraphicsPipeline.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)src\d3d11scene.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)src\ID3D11GraphicsPipeline.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)src\d3d11albedographicspipeline.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)src\d3d11phonggraphicspipeline.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)src\d3d11graphicsdevice.h" />
   </ItemGroup>
 </Project>
