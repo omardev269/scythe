@@ -6,6 +6,7 @@
 #include <core/win32debug.h>
 
 #define SC_IFNOTNULLRELEASE(ptr) do { if ((ptr)) { (ptr)->Release(); (ptr) = NULL; } } while (0)
+#define SC_ARM_D11GS_LOCK() std::unique_lock<std::mutex> h_Lock(h_GeneralMutex)
 
 static const uint32 g_VertexShaderBytecodeAlbedo[] = { 1128421444u, 2402879077u, 4141149369u, 3236055827u, 3179830628u, 1u, 1820u, 6u, 56u, 584u,
 1316u, 1440u, 1648u, 1732u, 963538753u, 520u, 520u, 4294836736u, 468u, 52u,
@@ -73,6 +74,7 @@ static const uint32 g_PixelShaderBytecodeAlbedo[] = { 1128421444u, 1375268566u, 
 
 bool scythe::D3D11GraphicsScene::Create(IGraphicsDevice* aiGraphicsDevice)
 {
+	SC_ARM_D11GS_LOCK(); /* you CANNOT work on the scene without it being created - not this method's problem if youre dumb */
 	{
 		i_GraphicsDevice = static_cast<D3D11GraphicsDevice*>(aiGraphicsDevice);
 		i_AlbedoConstantBuffer = NULL;
@@ -87,23 +89,17 @@ bool scythe::D3D11GraphicsScene::Create(IGraphicsDevice* aiGraphicsDevice)
 	{
 		D3D11_BUFFER_DESC m_ConstantBufferDesc = {};
 		m_ConstantBufferDesc.ByteWidth = sizeof(matrix4x4);
-		m_ConstantBufferDesc.Usage = D3D11_USAGE_DYNAMIC;
+		m_ConstantBufferDesc.Usage = D3D11_USAGE_DYNAMIC; /* it is constantly updated - this allows for the driver to optimize it more */
 		m_ConstantBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
 		m_ConstantBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-		ID3D11Buffer* i_NewBuffer = NULL;
-		SC_WIN32_DISMISS_SMART_CHECK(i_GraphicsDevice->GetGraphicsDevice()->CreateBuffer(&m_ConstantBufferDesc, NULL, &i_NewBuffer), "Failed to create albedo constant buffer");
-		i_AlbedoConstantBuffer = i_NewBuffer;
+		SC_WIN32_DISMISS_SMART_CHECK(i_GraphicsDevice->GetDevice()->CreateBuffer(&m_ConstantBufferDesc, NULL, &i_AlbedoConstantBuffer), "Failed to create albedo constant buffer");
 	}
 	// albedo shader creation
 	{
-		ID3D11VertexShader* i_NewShader = NULL;
-		SC_WIN32_DISMISS_SMART_CHECK(i_GraphicsDevice->GetGraphicsDevice()->CreateVertexShader(g_VertexShaderBytecodeAlbedo, sizeof(g_VertexShaderBytecodeAlbedo), NULL, &i_NewShader), "Failed to create albedo vertex shader");
-		i_AlbedoVertexShader = i_NewShader;
+		SC_WIN32_DISMISS_SMART_CHECK(i_GraphicsDevice->GetDevice()->CreateVertexShader(g_VertexShaderBytecodeAlbedo, sizeof(g_VertexShaderBytecodeAlbedo), NULL, &i_AlbedoVertexShader), "Failed to create albedo vertex shader");
 	}
 	{
-		ID3D11PixelShader* i_NewShader = NULL;
-		SC_WIN32_DISMISS_SMART_CHECK(i_GraphicsDevice->GetGraphicsDevice()->CreatePixelShader(g_PixelShaderBytecodeAlbedo, sizeof(g_PixelShaderBytecodeAlbedo), NULL, &i_NewShader), "Failed to create albedo pixel shader");
-		i_AlbedoPixelShader = i_NewShader;
+		SC_WIN32_DISMISS_SMART_CHECK(i_GraphicsDevice->GetDevice()->CreatePixelShader(g_PixelShaderBytecodeAlbedo, sizeof(g_PixelShaderBytecodeAlbedo), NULL, &i_AlbedoPixelShader), "Failed to create albedo pixel shader");
 	}
 	// albedo input layout creation
 	{
@@ -114,9 +110,7 @@ bool scythe::D3D11GraphicsScene::Create(IGraphicsDevice* aiGraphicsDevice)
 		m_InputElementDesc[1].SemanticName = "TEXCOORD";
 		m_InputElementDesc[1].Format = DXGI_FORMAT_R32G32_FLOAT;
 		m_InputElementDesc[1].AlignedByteOffset = D3D11_APPEND_ALIGNED_ELEMENT;
-		ID3D11InputLayout* i_NewLayout = NULL;
-		SC_WIN32_DISMISS_SMART_CHECK(i_GraphicsDevice->GetGraphicsDevice()->CreateInputLayout(m_InputElementDesc, 2, g_VertexShaderBytecodeAlbedo, sizeof(g_VertexShaderBytecodeAlbedo), &i_NewLayout), "Failed to create albedo input layout");
-		i_InputLayout = i_NewLayout;
+		SC_WIN32_DISMISS_SMART_CHECK(i_GraphicsDevice->GetDevice()->CreateInputLayout(m_InputElementDesc, 2, g_VertexShaderBytecodeAlbedo, sizeof(g_VertexShaderBytecodeAlbedo), &i_InputLayout), "Failed to create albedo input layout");
 	}
 	// white texture creation
 	{
@@ -132,34 +126,150 @@ bool scythe::D3D11GraphicsScene::Create(IGraphicsDevice* aiGraphicsDevice)
 		D3D11_SUBRESOURCE_DATA m_WhiteSubresourceData = {};
 		m_WhiteSubresourceData.pSysMem = &m_WhitePixelData;
 		m_WhiteSubresourceData.SysMemPitch = sizeof(uint32);
-		ID3D11Texture2D* i_NewTexture = NULL;
-		SC_WIN32_DISMISS_SMART_CHECK(i_GraphicsDevice->GetGraphicsDevice()->CreateTexture2D(&m_WhiteTextureDesc, &m_WhiteSubresourceData, &i_NewTexture), "Failed to create white texture");
-		i_WhiteTexture = i_NewTexture;
+		SC_WIN32_DISMISS_SMART_CHECK(i_GraphicsDevice->GetDevice()->CreateTexture2D(&m_WhiteTextureDesc, &m_WhiteSubresourceData, &i_WhiteTexture), "Failed to create white texture");
+
 	}
 	// white texture shader resource view creation
 	{
-		ID3D11ShaderResourceView* i_NewSRV = NULL;
-		SC_WIN32_DISMISS_SMART_CHECK(i_GraphicsDevice->GetGraphicsDevice()->CreateShaderResourceView(i_WhiteTexture, NULL, &i_NewSRV), "Failed to create white texture SRV");
-		i_WhiteTextureSRV = i_NewSRV;
+		SC_WIN32_DISMISS_SMART_CHECK(i_GraphicsDevice->GetDevice()->CreateShaderResourceView(i_WhiteTexture, NULL, &i_WhiteTextureSRV), "Failed to create white texture SRV");
 	}
 	// white sampler creation
 	{
 		D3D11_SAMPLER_DESC m_WhiteSamplerDesc = {};
-		m_WhiteSamplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_WRAP;
-		m_WhiteSamplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_WRAP;
-		m_WhiteSamplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_WRAP;
+		m_WhiteSamplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
+		m_WhiteSamplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
+		m_WhiteSamplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
 		m_WhiteSamplerDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
 		m_WhiteSamplerDesc.MinLOD = 0;
 		m_WhiteSamplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
-		ID3D11SamplerState* i_NewSampler = NULL;
-		SC_WIN32_DISMISS_SMART_CHECK(i_GraphicsDevice->GetGraphicsDevice()->CreateSamplerState(&m_WhiteSamplerDesc, &i_NewSampler), "Failed to create white sampler");
-		i_WhiteSampler = i_NewSampler;
+		SC_WIN32_DISMISS_SMART_CHECK(i_GraphicsDevice->GetDevice()->CreateSamplerState(&m_WhiteSamplerDesc, &i_WhiteSampler), "Failed to create white sampler");
 	}
 	return true;
 }
 
+scythe::LightID scythe::D3D11GraphicsScene::CreateLight(const LIGHT_METADATA& aMetadata)
+{
+	SC_ARM_D11GS_LOCK();
+	m_Lights.push_back(aMetadata);
+	return { static_cast<uint32>(m_Lights.size()) };
+}
+#undef SC_RETURN_ON_FAILURE
+#define SC_RETURN_ON_FAILURE { 0 }
+scythe::ObjectID scythe::D3D11GraphicsScene::CreateObject(ulargeint aVertexBufferBytes, ulargeint aIndexBufferBytes, uint32 aStride)
+{
+	D3D11Object* p_NewObject = new D3D11Object; /* triviality is the reason for using new not sc_alloc; std::vector has a ctor and dtor */
+	p_NewObject->m_VertexBufferBytes = aVertexBufferBytes;
+	p_NewObject->m_IndexBufferBytes = aIndexBufferBytes;
+	p_NewObject->m_Stride = aStride;
+	// vertex buffer creation
+	{
+		D3D11_BUFFER_DESC m_VertexBufferDesc;
+		memset(&m_VertexBufferDesc, 0, sizeof(m_VertexBufferDesc));
+		m_VertexBufferDesc.ByteWidth = static_cast<UINT>(aVertexBufferBytes);
+		m_VertexBufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+		SC_WIN32_RET_SMART_CHECK(i_GraphicsDevice->GetDevice()->CreateBuffer(&m_VertexBufferDesc, NULL, &p_NewObject->i_VertexBuffer), "Failed to create vertex buffer for new object");
+	}
+	// index buffer creation
+	{
+		D3D11_BUFFER_DESC m_IndexBufferDesc;
+		memset(&m_IndexBufferDesc, 0, sizeof(m_IndexBufferDesc));
+		m_IndexBufferDesc.ByteWidth = static_cast<UINT>(aIndexBufferBytes);
+		m_IndexBufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
+		SC_WIN32_RET_SMART_CHECK(i_GraphicsDevice->GetDevice()->CreateBuffer(&m_IndexBufferDesc, NULL, &p_NewObject->i_IndexBuffer), "Failed to create index buffer for new object");
+	}
+	SC_ARM_D11GS_LOCK();
+	m_Objects.push_back(p_NewObject);
+	return { static_cast<uint32>(m_Objects.size()) };
+}
+#undef SC_RETURN_ON_FAILURE
+#define SC_RETURN_ON_FAILURE { 0, 0 }
+scythe::ClumpID scythe::D3D11GraphicsScene::CreateClump(const CLUMP_METADATA& aMetadata, float32* apVertexStartData, uint16* apIndexStartData)
+{
+	static_cast<void>(aMetadata);
+	static_cast<void>(apVertexStartData);
+	static_cast<void>(apIndexStartData);
+	return { 0, 0 };
+}
+
+void scythe::D3D11GraphicsScene::UpdateClump(ClumpID aClump, const matrix4x4& aTransform)
+{
+	static_cast<void>(aClump);
+	static_cast<void>(aTransform);
+}
+
+void scythe::D3D11GraphicsScene::UpdateClumpNumVertices(ClumpID aClump, uint16 aNumVertices)
+{
+	static_cast<void>(aClump);
+	static_cast<void>(aNumVertices);
+}
+
+void scythe::D3D11GraphicsScene::UpdateClumpNumIndices(ClumpID aClump, uint32 aNumIndices)
+{
+	static_cast<void>(aClump);
+	static_cast<void>(aNumIndices);
+}
+
+void scythe::D3D11GraphicsScene::UpdateClump(ClumpID aClump, float32* apVertexData, ulargeint aCurrentAttemptedAllocationSize)
+{
+	static_cast<void>(aClump);
+	static_cast<void>(apVertexData);
+	static_cast<void>(aCurrentAttemptedAllocationSize);
+}
+
+void scythe::D3D11GraphicsScene::UpdateClump(ClumpID aClump, uint16* apIndexData, ulargeint aCurrentAttemptedAllocationSize)
+{
+	static_cast<void>(aClump);
+	static_cast<void>(apIndexData);
+	static_cast<void>(aCurrentAttemptedAllocationSize);
+}
+
+void scythe::D3D11GraphicsScene::UpdateClump(ClumpID aClump, IMaterial* aiMaterial)
+{
+	static_cast<void>(aClump);
+	static_cast<void>(aiMaterial);
+}
+
+void scythe::D3D11GraphicsScene::UpdateLight(LightID aLight, float3 aLightPos)
+{
+	static_cast<void>(aLight);
+	static_cast<void>(aLightPos);
+}
+
+void scythe::D3D11GraphicsScene::DismissClump(ClumpID& aClump)
+{
+	static_cast<void>(aClump);
+}
+
+void scythe::D3D11GraphicsScene::DismissObject(ObjectID aObject)
+{
+	static_cast<void>(aObject);
+}
+
+void scythe::D3D11GraphicsScene::DismissLight(LightID aLight)
+{
+	static_cast<void>(aLight);
+}
+
+scythe::IGraphicsDevice* scythe::D3D11GraphicsScene::GetParent()
+{
+	return i_GraphicsDevice;
+}
+
+void scythe::D3D11GraphicsScene::Render(IGraphicsPipeline* aiPipeline, const matrix4x4& aPV, float3 aCameraPos)
+{
+	static_cast<void>(aiPipeline);
+	static_cast<void>(aPV);
+	static_cast<void>(aCameraPos);
+}
+
+void scythe::D3D11GraphicsScene::AlbedoRender(const matrix4x4& aPV)
+{
+	static_cast<void>(aPV);
+}
+
 void scythe::D3D11GraphicsScene::Dismiss()
 {
+	SC_SMART_CHECK(h_GeneralMutex.try_lock(), "Inappropriate access to a d3d11 graphics scene during dismissal");
 	SC_IFNOTNULLRELEASE(i_AlbedoConstantBuffer);
 	SC_IFNOTNULLRELEASE(i_AlbedoPixelShader);
 	SC_IFNOTNULLRELEASE(i_AlbedoVertexShader);
@@ -168,74 +278,6 @@ void scythe::D3D11GraphicsScene::Dismiss()
 	SC_IFNOTNULLRELEASE(i_WhiteTexture);
 	SC_IFNOTNULLRELEASE(i_WhiteTextureSRV);
 	delete this;
-}
-
-scythe::LightID scythe::D3D11GraphicsScene::CreateLight(const LIGHT_METADATA&)
-{
-	return { 0 };
-}
-
-scythe::ObjectID scythe::D3D11GraphicsScene::CreateObject(ulargeint, ulargeint, uint32)
-{
-	return { 0 };
-}
-
-scythe::ClumpID scythe::D3D11GraphicsScene::CreateClump(const CLUMP_METADATA&, float32*, uint16*)
-{
-	return { 0, 0 };
-}
-
-void scythe::D3D11GraphicsScene::UpdateClump(ClumpID, const matrix4x4&)
-{
-}
-
-void scythe::D3D11GraphicsScene::UpdateClumpNumVertices(ClumpID, uint16)
-{
-}
-
-void scythe::D3D11GraphicsScene::UpdateClumpNumIndices(ClumpID, uint32)
-{
-}
-
-void scythe::D3D11GraphicsScene::UpdateClump(ClumpID, float32*, ulargeint)
-{
-}
-
-void scythe::D3D11GraphicsScene::UpdateClump(ClumpID, uint16*, ulargeint)
-{
-}
-
-void scythe::D3D11GraphicsScene::UpdateClump(ClumpID, IMaterial*)
-{
-}
-
-void scythe::D3D11GraphicsScene::UpdateLight(LightID, float3)
-{
-}
-
-void scythe::D3D11GraphicsScene::DismissClump(ClumpID&)
-{
-}
-
-void scythe::D3D11GraphicsScene::DismissObject(ObjectID)
-{
-}
-
-void scythe::D3D11GraphicsScene::DismissLight(LightID)
-{
-}
-
-scythe::IGraphicsDevice* scythe::D3D11GraphicsScene::GetParent()
-{
-	return i_GraphicsDevice;
-}
-
-void scythe::D3D11GraphicsScene::Render(IGraphicsPipeline*, const matrix4x4&, float3)
-{
-}
-
-void scythe::D3D11GraphicsScene::AlbedoRender(const matrix4x4&)
-{
 }
 
 #endif // SC_ALLOW_D3D11

@@ -1,36 +1,18 @@
 // BismIllahIRRahmaanIRRaheem
-/* game lifecycle callback dispatch */
+/* minimal game lifecycle implementation */
 
 #include <runtime/game.h>
-
-namespace scythe {
-	static GameStartCallback g_GameStartCallback = NULL;
-	static GameUpdateCallback g_GameUpdateCallback = NULL;
-	static GameEndCallback g_GameEndCallback = NULL;
-
-	void SetGameLifecycleCallbacks(GameStartCallback aStart, GameUpdateCallback aUpdate, GameEndCallback aEnd)
-	{
-		g_GameStartCallback = aStart;
-		g_GameUpdateCallback = aUpdate;
-		g_GameEndCallback = aEnd;
-	}
-}
+#include <runtime/exposition.h>
 
 void start_game()
 {
-	if (scythe::g_GameStartCallback) {
-		scythe::g_GameStartCallback();
-	}
 }
 
 bool update_game()
 {
-	return !scythe::g_GameUpdateCallback || scythe::g_GameUpdateCallback();
+	return !scythe::g_pWindow->ShouldClose();
 }
 
 void end_game()
 {
-	if (scythe::g_GameEndCallback) {
-		scythe::g_GameEndCallback();
-	}
 }

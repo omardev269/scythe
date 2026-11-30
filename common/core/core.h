@@ -96,8 +96,6 @@ typedef float32 largefloat;
 #ifdef SC_CPP
 extern "C" {
 #endif // SC_CPP
-void sc_engine_start();
-void sc_engine_end();
 void* sc_alloc(size_t aSize);
 void sc_free(void* aPtr);
 #ifdef SC_CPP

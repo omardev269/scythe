@@ -86,7 +86,7 @@ namespace scythe {
 			i_TransformBuffer = NULL;
 		}
 		i_Device = (D3D11GraphicsDevice*)aiRegistoire;
-		ID3D11Device* i_D3DDevice = i_Device->GetGraphicsDevice();
+		ID3D11Device* i_D3DDevice = i_Device->GetDevice();
 		SC_WIN32_DISMISS_SMART_CHECK(i_D3DDevice->CreateVertexShader(g_VertexShaderBytecodeAlbedo, sizeof(g_VertexShaderBytecodeAlbedo), NULL, &i_VertexShader), "Albedo vertex shader creation failed");
 		SC_WIN32_DISMISS_SMART_CHECK(i_D3DDevice->CreatePixelShader(g_PixelShaderBytecodeAlbedo, sizeof(g_PixelShaderBytecodeAlbedo), NULL, &i_PixelShader), "Albedo pixel shader creation failed");
 		{
@@ -134,19 +134,25 @@ namespace scythe {
 		if (i_VertexShader) i_VertexShader->Release();
 		delete this;
 	}
-	bool D3D11AlbedoPipeline::EnsureRenderTarget(ID3D11DeviceContext*, UINT, UINT, bool& aRecreated)
+	bool D3D11AlbedoPipeline::EnsureRenderTarget(ID3D11DeviceContext* aiContext, UINT aWidth, UINT aHeight, bool& aRecreated)
 	{
+		static_cast<void>(aiContext);
+		static_cast<void>(aWidth);
+		static_cast<void>(aHeight);
 		aRecreated = false;
 		return false;
 	}
 	void D3D11AlbedoPipeline::ReactionForTransformChange()
 	{
 	}
-	void D3D11AlbedoPipeline::Render(std::function<void()>, bool)
+	void D3D11AlbedoPipeline::Render(std::function<void()> ahDraw, bool aDepthEnabled)
 	{
+		static_cast<void>(ahDraw);
+		static_cast<void>(aDepthEnabled);
 	}
-	void D3D11AlbedoPipeline::SetLights(const std::vector<LIGHT_METADATA>&)
+	void D3D11AlbedoPipeline::SetLights(const std::vector<LIGHT_METADATA>& aMetadata)
 	{
+		static_cast<void>(aMetadata);
 	}
 	void D3D11AlbedoPipeline::Update()
 	{

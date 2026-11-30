@@ -15,7 +15,7 @@ namespace scythe
 		CLUMP_METADATA Metadata;
 		bool Expired; // false if not expired
 	};
-	// Must be allocated by new and deallocated by delete.
+	// Must be allocated by new and deallocated by delete (this is non-trivial as vector has a ctor and dtor)
 	struct D3D11Object {
 		ID3D11Buffer* i_VertexBuffer;
 		ID3D11Buffer* i_IndexBuffer;

@@ -17,13 +17,18 @@ namespace scythe {
 	largefloat g_DeltaTime = 0;
 }
 
-int scythe_schedule(void)
+// declarations
+extern "C" {
+	void sc_engine_start();
+	void sc_engine_end();
+}
+
+int scythe_schedule()
 {
 	int m_ExitCode = 0;
 	bool m_GameStarted = false;
 	bool m_TimeStarted;
 	largefloat m_LastTime = 0;
-
 	sc_engine_start();
 	m_TimeStarted = sc_init_time();
 	if (m_TimeStarted) {
@@ -55,7 +60,7 @@ int scythe_schedule(void)
 	if (scythe::g_pWindow && scythe::g_iGraphicsDevice && !m_ExitCode) {
 		m_GameStarted = true;
 		start_game();
-		while (!scythe::g_pWindow->ShouldClose()) {
+		while (true) {
 			scythe::g_pWindow->BeginFrame();
 			scythe::g_iGraphicsDevice->BeginFrame();
 			if (!update_game()) {

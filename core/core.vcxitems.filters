@@ -10,6 +10,9 @@
     <Filter Include="window">
       <UniqueIdentifier>{8769caed-40e2-4cf5-8f78-8b61e09f2711}</UniqueIdentifier>
     </Filter>
+    <Filter Include="time">
+      <UniqueIdentifier>{a9461b50-96ff-417b-a426-3565896514dd}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="$(MSBuildThisFileDirectory)..\common\core\core.h">
@@ -30,6 +33,15 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\common\core\win32debug.h">
       <Filter>bare_debug</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\common\core\advancedmemory.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\common\core\time.h">
+      <Filter>time</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\runtime\src\timeint.h">
+      <Filter>time</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)src\alloc.c">
@@ -46,6 +58,9 @@
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)src\corertdebug.c">
       <Filter>bare_debug</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\runtime\src\win32_time.c">
+      <Filter>time</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

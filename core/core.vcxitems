@@ -14,6 +14,7 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\common\core\advancedmemory.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\common\core\core.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\common\core\corertdebug.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\common\core\stdlib.h" />

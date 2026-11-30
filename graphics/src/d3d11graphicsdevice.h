@@ -68,7 +68,7 @@ namespace scythe {
 		void EndFrame() override;
 		void Dismiss() override;
 		// -non-virtual functions
-		ID3D11Device* GetGraphicsDevice() { return i_Device; }
+		ID3D11Device* GetDevice() { return i_Device; }
 		uint64 GetUint64(::scythe::D3D11_GRAPHICS_DEVICE_UINT64_TO_GET aType) const;
 		bool GetBool(::scythe::D3D11_GRAPHICS_DEVICE_BOOL_TO_GET aType);
 		float4 GetFloat4(::scythe::D3D11_GRAPHICS_DEVICE_FLOAT4_TO_GET aType) const;
