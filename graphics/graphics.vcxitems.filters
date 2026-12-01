@@ -13,6 +13,24 @@
     <Filter Include="core\device\d3d11">
       <UniqueIdentifier>{4f62a3f6-4c41-4bda-bbe7-0d4ebb294b7c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="pipeline">
+      <UniqueIdentifier>{2e1ad9e1-2a6f-4963-92c5-1d32fc6f9671}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="pipeline\d3d11">
+      <UniqueIdentifier>{07b345df-0ed2-4afa-b114-b82c68166a30}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="core\scene">
+      <UniqueIdentifier>{8920dc4a-f290-4c03-bd4b-8edcb4ed6863}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="core\scene\d3d11">
+      <UniqueIdentifier>{85ce7639-5678-4a3a-a1b5-31137ef4a807}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="pipeline\d3d11\albedo">
+      <UniqueIdentifier>{8e7a134a-b617-404a-8dbb-dcf774d75eee}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="pipeline\d3d11\phong">
+      <UniqueIdentifier>{eee190c7-6e95-4d55-b60b-8e6f50048cf3}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)src\IGraphicsDevice.cpp">
@@ -20,6 +38,21 @@
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)src\d3d11graphicsdevice.cpp">
       <Filter>core\device\d3d11</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\IGraphicsPipeline.cpp">
+      <Filter>pipeline</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\IGraphicsScene.cpp">
+      <Filter>core\scene</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\d3d11graphicsscene.cpp">
+      <Filter>core\scene\d3d11</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\d3d11albedographicspipeline.cpp">
+      <Filter>pipeline\d3d11\albedo</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\d3d11phonggraphicspipeline.cpp">
+      <Filter>pipeline\d3d11\phong</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -31,6 +64,24 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)src\d3d11graphicsdevice.h">
       <Filter>core\device\d3d11</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\common\graphics\IGraphicsPipeline.h">
+      <Filter>pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\common\graphics\IGraphicsScene.h">
+      <Filter>core\scene</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)src\ID3D11GraphicsPipeline.h">
+      <Filter>pipeline\d3d11</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)src\d3d11graphicsscene.h">
+      <Filter>core\scene\d3d11</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)src\d3d11albedographicspipeline.h">
+      <Filter>pipeline\d3d11\albedo</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)src\d3d11phonggraphicspipeline.h">
+      <Filter>pipeline\d3d11\phong</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

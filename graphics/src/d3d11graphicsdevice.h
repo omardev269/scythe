@@ -3,7 +3,7 @@
 
 #ifndef SC_D3D11GRAPHICSDEVICE_H
 #define SC_D3D11GRAPHICSDEVICE_H
-#include <graphics/IGraphicsDevice.h>D3D11_GRAPHICS_DEVIC
+#include <graphics/IGraphicsDevice.h>
 #ifdef SC_ALLOW_D3D11
 #include <core/Windows.h>
 #include <d3d11.h>
@@ -14,7 +14,9 @@ namespace scythe {
 		ID3D11DeviceContext* i_Context;
 	};
 	enum class D3D11_GRAPHICS_DEVICE_POINTER_TO_GET {
-		D3D11_GRAPHICS_DEVICE_CONTEXT
+		D3D11_GRAPHICS_DEVICE_D3D11_DEVICE,
+		D3D11_GRAPHICS_DEVICE_MASTER_RTV,
+		D3D11_GRAPHICS_DEVICE_DEPTH_STENCIL_VIEW
 	};
 	enum class D3D11_GRAPHICS_DEVICE_UINT64_TO_GET {
 		D3D11_GRAPHICS_DEVICE_VRAM_BYTES,
@@ -60,7 +62,6 @@ namespace scythe {
 		bool m_Warp;
 		bool m_DepthEnabled;
 		void BindDeviceDefaults(ID3D11DeviceContext* aiContext);
-		D3D11Context GetContext() { return D3D11Context{ std::unique_lock<std::mutex>(h_ContextMutex), i_Context }; }
 	public:
 		bool Create(Window* apWindow);
 		void Reset();
@@ -68,14 +69,12 @@ namespace scythe {
 		void EndFrame() override;
 		void Dismiss() override;
 		// -non-virtual functions
-		ID3D11Device* GetDevice() { return i_Device; }
+		SC_INLINEFUNC D3D11Context GetContext() { return D3D11Context{ std::unique_lock<std::mutex>(h_ContextMutex), i_Context }; }
 		uint64 GetUint64(::scythe::D3D11_GRAPHICS_DEVICE_UINT64_TO_GET aType) const;
 		bool GetBool(::scythe::D3D11_GRAPHICS_DEVICE_BOOL_TO_GET aType);
 		float4 GetFloat4(::scythe::D3D11_GRAPHICS_DEVICE_FLOAT4_TO_GET aType) const;
 		D3D11_VIEWPORT GetViewport() const { return m_Viewport; }
-		ID3D11RenderTargetView* GetMasterRenderTargetView() const { return i_MasterRtv; }
-		ID3D11DepthStencilView* GetDepthStencilView() const { return i_DepthStencilView; }
-		D3D11Context GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET aType);
+		void* GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET aType);
 		void DisarmContext(D3D11Context& aContext) { aContext.h_Lock.unlock(); aContext.i_Context = NULL; }
 		void SetDepth(bool aEnabled);
 		bool IsWarp() const { return m_Warp; }

@@ -80,7 +80,7 @@ typedef float32 largefloat;
 #define SC_RELEASE
 #endif // defined(_DEBUG) || defined(DEBUG)
 #ifdef SC_DEBUG
-#define SC_INLINEFUNC 
+#define SC_INLINEFUNC inline
 #else
 #ifdef _MSC_VER
 #define SC_INLINEFUNC __forceinline

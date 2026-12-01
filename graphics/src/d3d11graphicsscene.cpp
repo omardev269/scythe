@@ -1,7 +1,7 @@
 // BismIllahIRRahmaanIRRaheem
 /* d3d11 scene system impl */
 
-#include <d3d11scene.h>
+#include <d3d11graphicsscene.h>
 #ifdef SC_ALLOW_D3D11
 #include <core/win32debug.h>
 
@@ -92,29 +92,31 @@ bool scythe::D3D11GraphicsScene::Create(IGraphicsDevice* aiGraphicsDevice)
 		m_ConstantBufferDesc.Usage = D3D11_USAGE_DYNAMIC; /* it is constantly updated - this allows for the driver to optimize it more */
 		m_ConstantBufferDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
 		m_ConstantBufferDesc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-		SC_WIN32_DISMISS_SMART_CHECK(i_GraphicsDevice->GetDevice()->CreateBuffer(&m_ConstantBufferDesc, NULL, &i_AlbedoConstantBuffer), "Failed to create albedo constant buffer");
+		SC_WIN32_DISMISS_SMART_CHECK(((ID3D11Device*)i_GraphicsDevice->GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_D3D11_DEVICE))->CreateBuffer(&m_ConstantBufferDesc, NULL, &i_AlbedoConstantBuffer), "Failed to create albedo constant buffer");
 	}
 	// albedo shader creation
 	{
-		SC_WIN32_DISMISS_SMART_CHECK(i_GraphicsDevice->GetDevice()->CreateVertexShader(g_VertexShaderBytecodeAlbedo, sizeof(g_VertexShaderBytecodeAlbedo), NULL, &i_AlbedoVertexShader), "Failed to create albedo vertex shader");
+		SC_WIN32_DISMISS_SMART_CHECK(((ID3D11Device*)i_GraphicsDevice->GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_D3D11_DEVICE))->CreateVertexShader(g_VertexShaderBytecodeAlbedo, sizeof(g_VertexShaderBytecodeAlbedo), NULL, &i_AlbedoVertexShader), "Failed to create albedo vertex shader");
 	}
 	{
-		SC_WIN32_DISMISS_SMART_CHECK(i_GraphicsDevice->GetDevice()->CreatePixelShader(g_PixelShaderBytecodeAlbedo, sizeof(g_PixelShaderBytecodeAlbedo), NULL, &i_AlbedoPixelShader), "Failed to create albedo pixel shader");
+		SC_WIN32_DISMISS_SMART_CHECK(((ID3D11Device*)i_GraphicsDevice->GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_D3D11_DEVICE))->CreatePixelShader(g_PixelShaderBytecodeAlbedo, sizeof(g_PixelShaderBytecodeAlbedo), NULL, &i_AlbedoPixelShader), "Failed to create albedo pixel shader");
 	}
 	// albedo input layout creation
 	{
-		D3D11_INPUT_ELEMENT_DESC m_InputElementDesc[2] = {};
+		D3D11_INPUT_ELEMENT_DESC m_InputElementDesc[2];
+		memset
 		m_InputElementDesc[0].SemanticName = "POSITION";
 		m_InputElementDesc[0].Format = DXGI_FORMAT_R32G32B32_FLOAT;
 		m_InputElementDesc[0].AlignedByteOffset = D3D11_APPEND_ALIGNED_ELEMENT;
 		m_InputElementDesc[1].SemanticName = "TEXCOORD";
 		m_InputElementDesc[1].Format = DXGI_FORMAT_R32G32_FLOAT;
 		m_InputElementDesc[1].AlignedByteOffset = D3D11_APPEND_ALIGNED_ELEMENT;
-		SC_WIN32_DISMISS_SMART_CHECK(i_GraphicsDevice->GetDevice()->CreateInputLayout(m_InputElementDesc, 2, g_VertexShaderBytecodeAlbedo, sizeof(g_VertexShaderBytecodeAlbedo), &i_InputLayout), "Failed to create albedo input layout");
+		SC_WIN32_DISMISS_SMART_CHECK(((ID3D11Device*)i_GraphicsDevice->GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_D3D11_DEVICE))->CreateInputLayout(m_InputElementDesc, 2, g_VertexShaderBytecodeAlbedo, sizeof(g_VertexShaderBytecodeAlbedo), &i_InputLayout), "Failed to create albedo input layout");
 	}
 	// white texture creation
 	{
-		D3D11_TEXTURE2D_DESC m_WhiteTextureDesc = {};
+		D3D11_TEXTURE2D_DESC m_WhiteTextureDesc;
+		memset(&m_WhiteTextureDesc, 0, sizeof(m_WhiteTextureDesc));
 		m_WhiteTextureDesc.Width = 1;
 		m_WhiteTextureDesc.Height = 1;
 		m_WhiteTextureDesc.MipLevels = 1;
@@ -123,26 +125,27 @@ bool scythe::D3D11GraphicsScene::Create(IGraphicsDevice* aiGraphicsDevice)
 		m_WhiteTextureDesc.SampleDesc.Count = 1;
 		m_WhiteTextureDesc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
 		uint32 m_WhitePixelData = 0xFFFFFFFF; // R255	G255	B255	A255
-		D3D11_SUBRESOURCE_DATA m_WhiteSubresourceData = {};
+		D3D11_SUBRESOURCE_DATA m_WhiteSubresourceData;
+		memset(&m_WhiteSubresourceData, 0, sizeof(m_WhiteSubresourceData));
 		m_WhiteSubresourceData.pSysMem = &m_WhitePixelData;
 		m_WhiteSubresourceData.SysMemPitch = sizeof(uint32);
-		SC_WIN32_DISMISS_SMART_CHECK(i_GraphicsDevice->GetDevice()->CreateTexture2D(&m_WhiteTextureDesc, &m_WhiteSubresourceData, &i_WhiteTexture), "Failed to create white texture");
+		SC_WIN32_DISMISS_SMART_CHECK(((ID3D11Device*)i_GraphicsDevice->GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_D3D11_DEVICE))->CreateTexture2D(&m_WhiteTextureDesc, &m_WhiteSubresourceData, &i_WhiteTexture), "Failed to create white texture");
 
 	}
 	// white texture shader resource view creation
 	{
-		SC_WIN32_DISMISS_SMART_CHECK(i_GraphicsDevice->GetDevice()->CreateShaderResourceView(i_WhiteTexture, NULL, &i_WhiteTextureSRV), "Failed to create white texture SRV");
+		SC_WIN32_DISMISS_SMART_CHECK(((ID3D11Device*)i_GraphicsDevice->GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_D3D11_DEVICE))->CreateShaderResourceView(i_WhiteTexture, NULL, &i_WhiteTextureSRV), "Failed to create white texture SRV");
 	}
 	// white sampler creation
 	{
-		D3D11_SAMPLER_DESC m_WhiteSamplerDesc = {};
+		D3D11_SAMPLER_DESC m_WhiteSamplerDesc;
+		memset(&m_WhiteSamplerDesc, 0, sizeof(m_WhiteSamplerDesc));
 		m_WhiteSamplerDesc.AddressU = D3D11_TEXTURE_ADDRESS_CLAMP;
 		m_WhiteSamplerDesc.AddressV = D3D11_TEXTURE_ADDRESS_CLAMP;
 		m_WhiteSamplerDesc.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
 		m_WhiteSamplerDesc.ComparisonFunc = D3D11_COMPARISON_NEVER;
-		m_WhiteSamplerDesc.MinLOD = 0;
 		m_WhiteSamplerDesc.MaxLOD = D3D11_FLOAT32_MAX;
-		SC_WIN32_DISMISS_SMART_CHECK(i_GraphicsDevice->GetDevice()->CreateSamplerState(&m_WhiteSamplerDesc, &i_WhiteSampler), "Failed to create white sampler");
+		SC_WIN32_DISMISS_SMART_CHECK(((ID3D11Device*)i_GraphicsDevice->GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_D3D11_DEVICE))->CreateSamplerState(&m_WhiteSamplerDesc, &i_WhiteSampler), "Failed to create white sampler");
 	}
 	return true;
 }
@@ -167,7 +170,7 @@ scythe::ObjectID scythe::D3D11GraphicsScene::CreateObject(ulargeint aVertexBuffe
 		memset(&m_VertexBufferDesc, 0, sizeof(m_VertexBufferDesc));
 		m_VertexBufferDesc.ByteWidth = static_cast<UINT>(aVertexBufferBytes);
 		m_VertexBufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-		SC_WIN32_RET_SMART_CHECK(i_GraphicsDevice->GetDevice()->CreateBuffer(&m_VertexBufferDesc, NULL, &p_NewObject->i_VertexBuffer), "Failed to create vertex buffer for new object");
+		SC_WIN32_RET_SMART_CHECK(static_cast<ID3D11Device*>(i_GraphicsDevice->GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_D3D11_DEVICE))->CreateBuffer(&m_VertexBufferDesc, NULL, &p_NewObject->i_VertexBuffer), "Failed to create vertex buffer for new object");
 	}
 	// index buffer creation
 	{
@@ -175,7 +178,7 @@ scythe::ObjectID scythe::D3D11GraphicsScene::CreateObject(ulargeint aVertexBuffe
 		memset(&m_IndexBufferDesc, 0, sizeof(m_IndexBufferDesc));
 		m_IndexBufferDesc.ByteWidth = static_cast<UINT>(aIndexBufferBytes);
 		m_IndexBufferDesc.BindFlags = D3D11_BIND_INDEX_BUFFER;
-		SC_WIN32_RET_SMART_CHECK(i_GraphicsDevice->GetDevice()->CreateBuffer(&m_IndexBufferDesc, NULL, &p_NewObject->i_IndexBuffer), "Failed to create index buffer for new object");
+		SC_WIN32_RET_SMART_CHECK(((ID3D11Device*)i_GraphicsDevice->GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_D3D11_DEVICE))->CreateBuffer(&m_IndexBufferDesc, NULL, &p_NewObject->i_IndexBuffer), "Failed to create index buffer for new object");
 	}
 	SC_ARM_D11GS_LOCK();
 	m_Objects.push_back(p_NewObject);

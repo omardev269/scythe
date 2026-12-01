@@ -15,7 +15,7 @@ namespace scythe {
 		ID3D11ShaderResourceView* i_RenderTextureView = NULL;
 		ID3D11RenderTargetView* i_RenderTargetView = NULL;
 		bool m_HasRendered = false;
-		bool EnsureRenderTarget(ID3D11DeviceContext* aiContext, UINT aWidth, UINT aHeight, bool& aRecreated);
+		std::mutex h_GeneralMutex;
 		void ReactionForTransformChange() override;
 	public:
 		bool Create(IGraphicsDevice* aiRegistoire) override;

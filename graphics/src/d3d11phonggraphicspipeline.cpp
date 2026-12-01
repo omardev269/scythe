@@ -171,7 +171,7 @@ namespace scythe {
 			m_EyePosition = {};
 		}
 		i_Device = (D3D11GraphicsDevice*)aiRegistoire;
-		ID3D11Device* i_D3DDevice = i_Device->GetDevice();
+		ID3D11Device* i_D3DDevice = static_cast<ID3D11Device*>(i_Device->GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_D3D11_DEVICE));
 		SC_WIN32_DISMISS_SMART_CHECK(i_D3DDevice->CreateVertexShader(g_VertexShaderBytecodePhong, sizeof(g_VertexShaderBytecodePhong), NULL, &i_VertexShader), "Phong vertex shader creation failed");
 		SC_WIN32_DISMISS_SMART_CHECK(i_D3DDevice->CreatePixelShader(g_PixelShaderBytecodePhong, sizeof(g_PixelShaderBytecodePhong), NULL, &i_PixelShader), "Phong pixel shader creation failed");
 		{

@@ -330,12 +330,16 @@ void scythe::D3D11GraphicsDevice::BindDeviceDefaults(ID3D11DeviceContext* aiCont
 	aiContext->OMSetBlendState(i_TransparencyBlendState, NULL, 0xFFFFFFFF);
 	aiContext->OMSetDepthStencilState(i_DepthStencilStateEnabled, 0);
 }
-scythe::D3D11Context scythe::D3D11GraphicsDevice::GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET aType) {
+void* scythe::D3D11GraphicsDevice::GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET aType) {
 	switch (aType) {
-	case ::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_CONTEXT:
-		return GetContext();
+	case ::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_D3D11_DEVICE:
+		return i_Device;
+	case ::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_MASTER_RTV:
+		return i_MasterRtv;
+	case ::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_DEPTH_STENCIL_VIEW:
+		return i_DepthStencilView;
 	}
-	return D3D11Context{ std::unique_lock<std::mutex>(), NULL };
+	return NULL;
 }
 void scythe::D3D11GraphicsDevice::SetDepth(bool aEnabled)
 {

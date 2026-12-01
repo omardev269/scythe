@@ -86,7 +86,7 @@ namespace scythe {
 			i_TransformBuffer = NULL;
 		}
 		i_Device = (D3D11GraphicsDevice*)aiRegistoire;
-		ID3D11Device* i_D3DDevice = i_Device->GetDevice();
+		ID3D11Device* i_D3DDevice = (ID3D11Device*)i_Device->GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_D3D11_DEVICE);
 		SC_WIN32_DISMISS_SMART_CHECK(i_D3DDevice->CreateVertexShader(g_VertexShaderBytecodeAlbedo, sizeof(g_VertexShaderBytecodeAlbedo), NULL, &i_VertexShader), "Albedo vertex shader creation failed");
 		SC_WIN32_DISMISS_SMART_CHECK(i_D3DDevice->CreatePixelShader(g_PixelShaderBytecodeAlbedo, sizeof(g_PixelShaderBytecodeAlbedo), NULL, &i_PixelShader), "Albedo pixel shader creation failed");
 		{
@@ -123,25 +123,6 @@ namespace scythe {
 		}
 		return true;
 	}
-	void D3D11AlbedoPipeline::Dismiss()
-	{
-		if (i_RenderTargetView) i_RenderTargetView->Release();
-		if (i_RenderTextureView) i_RenderTextureView->Release();
-		if (i_RenderTexture) i_RenderTexture->Release();
-		if (i_TransformBuffer) i_TransformBuffer->Release();
-		if (i_InputLayout) i_InputLayout->Release();
-		if (i_PixelShader) i_PixelShader->Release();
-		if (i_VertexShader) i_VertexShader->Release();
-		delete this;
-	}
-	bool D3D11AlbedoPipeline::EnsureRenderTarget(ID3D11DeviceContext* aiContext, UINT aWidth, UINT aHeight, bool& aRecreated)
-	{
-		static_cast<void>(aiContext);
-		static_cast<void>(aWidth);
-		static_cast<void>(aHeight);
-		aRecreated = false;
-		return false;
-	}
 	void D3D11AlbedoPipeline::ReactionForTransformChange()
 	{
 	}
@@ -152,10 +133,22 @@ namespace scythe {
 	}
 	void D3D11AlbedoPipeline::SetLights(const std::vector<LIGHT_METADATA>& aMetadata)
 	{
-		static_cast<void>(aMetadata);
+		m_Lights = aMetadata;
 	}
 	void D3D11AlbedoPipeline::Update()
 	{
+
+	}
+	void D3D11AlbedoPipeline::Dismiss()
+	{
+		SC_WIN32_RELEASE(i_RenderTargetView);
+		SC_WIN32_RELEASE(i_RenderTextureView);
+		SC_WIN32_RELEASE(i_RenderTexture);
+		SC_WIN32_RELEASE(i_TransformBuffer);
+		SC_WIN32_RELEASE(i_InputLayout);
+		SC_WIN32_RELEASE(i_PixelShader);
+		SC_WIN32_RELEASE(i_VertexShader);
+		delete this;
 	}
 }
 #endif // SC_ALLOW_D3D11

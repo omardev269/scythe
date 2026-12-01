@@ -3,7 +3,7 @@
 
 #include <graphics/IGraphicsScene.h>
 #ifdef SC_ALLOW_D3D11
-#include <d3d11scene.h>
+#include <d3d11graphicsscene.h>
 #endif // SC_ALLOW_D3D11
 
 void scythe::CreateGraphicsScene(IGraphicsScene*& oiGraphicsScene, IGraphicsDevice* aiGraphicsDevice) {
