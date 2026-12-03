@@ -1,6 +1,8 @@
 // BismIllahIRRahmaanIRRaheem
 /* graphics pipeline impl */
 
+// 1 selects the commented reference implementation of this file's methods, 0 selects the original stubs.
+#define SC_REFERENCE 1
 #include <d3d11phonggraphicspipeline.h>
 
 #ifdef SC_ALLOW_D3D11
@@ -211,27 +213,131 @@ namespace scythe {
 		{
 			SC_WIN32_DISMISS_SMART_CHECK(i_D3DDevice->CreateRenderTargetView(i_RenderTexture, NULL, &i_RenderTargetView), "Phong GBuffer RTV creation failed");
 		}
+#if SC_REFERENCE
+		{
+			/* the target is rendered over the master target every frame, so it starts from the clear color */
+			D3D11Context m_Context = i_Device->GetContext();
+			const float4 m_ClearColor = i_Device->GetFloat4(::scythe::D3D11_GRAPHICS_DEVICE_FLOAT4_TO_GET::D3D11_GRAPHICS_DEVICE_CLEAR_COLOR);
+			m_Context.i_Context->ClearRenderTargetView(i_RenderTargetView, &m_ClearColor.x);
+		}
+#endif // SC_REFERENCE
 		return true;
 	}
-	void D3D11PhongPipeline::Dismiss()
-	{
-		if (i_RenderTargetView) i_RenderTargetView->Release();
-		if (i_RenderTextureView) i_RenderTextureView->Release();
-		if (i_RenderTexture) i_RenderTexture->Release();
-		if (i_ConstantBuffer) i_ConstantBuffer->Release();
-		if (i_InputLayout) i_InputLayout->Release();
-		if (i_PixelShader) i_PixelShader->Release();
-		if (i_VertexShader) i_VertexShader->Release();
-		delete this;
-	}
-	bool D3D11PhongPipeline::EnsureRenderTarget(ID3D11DeviceContext* aiContext, UINT aWidth, UINT aHeight, bool& aRecreated)
-	{
-		static_cast<void>(aiContext);
-		static_cast<void>(aWidth);
-		static_cast<void>(aHeight);
-		aRecreated = false;
+}
+#if SC_REFERENCE
+// recreates the render texture and its views when the viewport size changes
+// returns true when the render target is usable (false while minimized or on failure)
+SC_SPECIAL_STATIC bool OnViewportResize(ID3D11Device* aiDevice, ID3D11DeviceContext* aiContext, const float32* aClearColor, UINT aWidth, UINT aHeight, ID3D11Texture2D** apiRenderTexture, ID3D11ShaderResourceView** apiRenderTextureView, ID3D11RenderTargetView** apiRenderTargetView) {
+	if (!aWidth || !aHeight) {
 		return false;
 	}
+	D3D11_TEXTURE2D_DESC m_TextureDesc;
+	(*apiRenderTexture)->GetDesc(&m_TextureDesc);
+	if (m_TextureDesc.Width == aWidth && m_TextureDesc.Height == aHeight) {
+		return true;
+	}
+	m_TextureDesc.Width = aWidth;
+	m_TextureDesc.Height = aHeight;
+	/* the new views are made first, so a failure leaves the old ones intact */
+	ID3D11Texture2D* i_NewTexture = NULL;
+	ID3D11ShaderResourceView* i_NewTextureView = NULL;
+	ID3D11RenderTargetView* i_NewTargetView = NULL;
+	if (FAILED(aiDevice->CreateTexture2D(&m_TextureDesc, NULL, &i_NewTexture))) {
+		SC_SMART_CHECK(false, "Failed to create the render texture during resize");
+		return false;
+	}
+	if (FAILED(aiDevice->CreateShaderResourceView(i_NewTexture, NULL, &i_NewTextureView))) {
+		i_NewTexture->Release();
+		SC_SMART_CHECK(false, "Failed to create the render texture view during resize");
+		return false;
+	}
+	if (FAILED(aiDevice->CreateRenderTargetView(i_NewTexture, NULL, &i_NewTargetView))) {
+		i_NewTextureView->Release();
+		i_NewTexture->Release();
+		SC_SMART_CHECK(false, "Failed to create the render target view during resize");
+		return false;
+	}
+	aiContext->ClearRenderTargetView(i_NewTargetView, aClearColor);
+	(*apiRenderTargetView)->Release();
+	(*apiRenderTextureView)->Release();
+	(*apiRenderTexture)->Release();
+	*apiRenderTexture = i_NewTexture;
+	*apiRenderTextureView = i_NewTextureView;
+	*apiRenderTargetView = i_NewTargetView;
+	return true;
+}
+/* the scene passes the final matrix (projection * view * model), column-major, and the base class holds the lock here */
+void scythe::D3D11PhongPipeline::ReactionForTransformChange()
+{
+	m_ConstantBufferData.TransformationMatrix = m_Transform;
+}
+void scythe::D3D11PhongPipeline::SetLights(const std::vector<LIGHT_METADATA>& aMetadata)
+{
+	/* the pixel shader loops over exactly MaxLights entries */
+	if (aMetadata.size() > MaxLights) {
+		SC_SMART_CHECK(false, "Phong pipeline supports at most 2 lights");
+		return;
+	}
+	SC_WRITE_LOCK(h_GeneralMutex);
+	m_Lights = aMetadata;
+	/* unused slots stay zeroed, so Use is 0 and the shader skips them */
+	memset(m_ConstantBufferData.SimpleLights, 0, sizeof(m_ConstantBufferData.SimpleLights));
+	for (size_t m_Index = 0; m_Index < aMetadata.size(); m_Index++) {
+		/* range is the distance the light reaches - a tiny one (the old 0.1) leaves everything dark */
+		SC_SMART_CHECK(aMetadata[m_Index].Range > 0.0f, "Phong light range must be positive");
+		m_ConstantBufferData.SimpleLights[m_Index].Position = aMetadata[m_Index].Position;
+		m_ConstantBufferData.SimpleLights[m_Index].Range = aMetadata[m_Index].Range;
+		m_ConstantBufferData.SimpleLights[m_Index].Color = aMetadata[m_Index].Color;
+		m_ConstantBufferData.SimpleLights[m_Index].Use = 1.0f;
+	}
+}
+void scythe::D3D11PhongPipeline::Render(std::function<void()> ahDraw, bool aDepthEnabled)
+{
+	/* SetDepth takes the context lock itself, so it has to come before this function takes it */
+	i_Device->SetDepth(aDepthEnabled);
+	{
+		SC_WRITE_LOCK(h_GeneralMutex);
+		D3D11Context m_Context = i_Device->GetContext();
+		ID3D11DeviceContext* i_D3DContext = m_Context.i_Context;
+		const D3D11_VIEWPORT m_Viewport = i_Device->GetViewport();
+		const float4 m_ClearColor = i_Device->GetFloat4(::scythe::D3D11_GRAPHICS_DEVICE_FLOAT4_TO_GET::D3D11_GRAPHICS_DEVICE_CLEAR_COLOR);
+		if (!OnViewportResize(static_cast<ID3D11Device*>(i_Device->GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_D3D11_DEVICE)), i_D3DContext, &m_ClearColor.x, static_cast<UINT>(m_Viewport.Width), static_cast<UINT>(m_Viewport.Height), &i_RenderTexture, &i_RenderTextureView, &i_RenderTargetView)) {
+			return;
+		}
+		m_ConstantBufferData.EyePos = m_EyePosition;
+		i_D3DContext->UpdateSubresource(i_ConstantBuffer, 0, NULL, &m_ConstantBufferData, 0, 0);
+		i_D3DContext->OMSetRenderTargets(1, &i_RenderTargetView, static_cast<ID3D11DepthStencilView*>(i_Device->GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_DEPTH_STENCIL_VIEW)));
+		i_D3DContext->IASetInputLayout(i_InputLayout);
+		i_D3DContext->VSSetShader(i_VertexShader, NULL, 0);
+		i_D3DContext->PSSetShader(i_PixelShader, NULL, 0);
+		i_D3DContext->VSSetConstantBuffers(0, 1, &i_ConstantBuffer);
+		i_D3DContext->PSSetConstantBuffers(0, 1, &i_ConstantBuffer);
+		i_D3DContext->PSSetShaderResources(0, 1, &i_Texture);
+		i_D3DContext->PSSetSamplers(0, 1, &i_Sampler);
+	}
+	/* both locks are released here, because the draw callback takes the context lock itself */
+	ahDraw();
+}
+/* copies the private target into the master target, then clears it for the next frame */
+void scythe::D3D11PhongPipeline::Update()
+{
+	/* Reset takes the context lock itself */
+	i_Device->Reset();
+	SC_WRITE_LOCK(h_GeneralMutex);
+	D3D11Context m_Context = i_Device->GetContext();
+	const D3D11_VIEWPORT m_Viewport = i_Device->GetViewport();
+	const float4 m_ClearColor = i_Device->GetFloat4(::scythe::D3D11_GRAPHICS_DEVICE_FLOAT4_TO_GET::D3D11_GRAPHICS_DEVICE_CLEAR_COLOR);
+	if (!OnViewportResize(static_cast<ID3D11Device*>(i_Device->GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_D3D11_DEVICE)), m_Context.i_Context, &m_ClearColor.x, static_cast<UINT>(m_Viewport.Width), static_cast<UINT>(m_Viewport.Height), &i_RenderTexture, &i_RenderTextureView, &i_RenderTargetView)) {
+		return;
+	}
+	ID3D11Resource* i_MasterTexture = NULL;
+	static_cast<ID3D11RenderTargetView*>(i_Device->GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_MASTER_RTV))->GetResource(&i_MasterTexture);
+	m_Context.i_Context->CopyResource(i_MasterTexture, i_RenderTexture);
+	i_MasterTexture->Release();
+	m_Context.i_Context->ClearRenderTargetView(i_RenderTargetView, &m_ClearColor.x);
+}
+#else
+namespace scythe {
 	void D3D11PhongPipeline::ReactionForTransformChange()
 	{
 	}
@@ -246,6 +352,20 @@ namespace scythe {
 	}
 	void D3D11PhongPipeline::Update()
 	{
+	}
+}
+#endif // SC_REFERENCE
+namespace scythe {
+	void D3D11PhongPipeline::Dismiss()
+	{
+		if (i_RenderTargetView) i_RenderTargetView->Release();
+		if (i_RenderTextureView) i_RenderTextureView->Release();
+		if (i_RenderTexture) i_RenderTexture->Release();
+		if (i_ConstantBuffer) i_ConstantBuffer->Release();
+		if (i_InputLayout) i_InputLayout->Release();
+		if (i_PixelShader) i_PixelShader->Release();
+		if (i_VertexShader) i_VertexShader->Release();
+		delete this;
 	}
 }
 #endif // SC_ALLOW_D3D11

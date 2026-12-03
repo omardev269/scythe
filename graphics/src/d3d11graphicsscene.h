@@ -5,7 +5,7 @@
 #define SC_D3D11_SCENE_H
 #include <graphics/IGraphicsScene.h>
 #include <d3d11graphicsdevice.h>
-#include <mutex>
+#include <core/threading.h>
 #include <vector>
 
 #ifdef SC_ALLOW_D3D11
@@ -35,7 +35,7 @@ namespace scythe
 		ID3D11Texture2D* i_WhiteTexture;
 		ID3D11ShaderResourceView* i_WhiteTextureSRV;
 		ID3D11SamplerState* i_WhiteSampler;
-		std::mutex h_GeneralMutex;
+		SC_MUTEX h_GeneralMutex;
 		std::vector<D3D11Object*> m_Objects;
 		std::vector<LIGHT_METADATA> m_Lights;
 	public:

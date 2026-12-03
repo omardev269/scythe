@@ -6,11 +6,11 @@
 #include <graphics/IGraphicsDevice.h>
 #ifdef SC_ALLOW_D3D11
 #include <core/Windows.h>
+#include <core/threading.h>
 #include <d3d11.h>
-#include <mutex>
 namespace scythe {
 	struct D3D11Context {
-		std::unique_lock<std::mutex> h_Lock;
+		SC_UNIQUE_LOCK h_Lock;
 		ID3D11DeviceContext* i_Context;
 	};
 	enum class D3D11_GRAPHICS_DEVICE_POINTER_TO_GET {
@@ -56,7 +56,7 @@ namespace scythe {
 		uint64 m_VramBytes; // no shared memory
 		uint64 m_AllVramBytes; // shared memory included
 		char m_GpuName[1024];
-		std::mutex h_ContextMutex; /* the immediate context is not thread safe */
+		SC_MUTEX h_ContextMutex; /* the immediate context is not thread safe */
 		float4 m_ClearColor;
 		RECT m_OldRect;
 		bool m_Warp;
@@ -69,7 +69,7 @@ namespace scythe {
 		void EndFrame() override;
 		void Dismiss() override;
 		// -non-virtual functions
-		SC_INLINEFUNC D3D11Context GetContext() { return D3D11Context{ std::unique_lock<std::mutex>(h_ContextMutex), i_Context }; }
+		SC_INLINEFUNC D3D11Context GetContext() { return D3D11Context{ SC_UNIQUE_LOCK(h_ContextMutex), i_Context }; }
 		uint64 GetUint64(::scythe::D3D11_GRAPHICS_DEVICE_UINT64_TO_GET aType) const;
 		bool GetBool(::scythe::D3D11_GRAPHICS_DEVICE_BOOL_TO_GET aType);
 		float4 GetFloat4(::scythe::D3D11_GRAPHICS_DEVICE_FLOAT4_TO_GET aType) const;

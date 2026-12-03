@@ -1,6 +1,8 @@
 // BismIllahIRRahmaanIRRaheem
 /* d3d11 albedo pipeline impl */
 
+// 1 selects the commented reference implementation of this file's methods, 0 selects the original stubs.
+#define SC_REFERENCE 1
 #include <d3d11albedographicspipeline.h>
 
 #ifdef SC_ALLOW_D3D11
@@ -121,8 +123,114 @@ namespace scythe {
 		{
 			SC_WIN32_DISMISS_SMART_CHECK(i_D3DDevice->CreateRenderTargetView(i_RenderTexture, NULL, &i_RenderTargetView), "Albedo GBuffer RTV creation failed");
 		}
+#if SC_REFERENCE
+		{
+			/* the target is rendered over the master target every frame, so it starts from the clear color */
+			D3D11Context m_Context = i_Device->GetContext();
+			const float4 m_ClearColor = i_Device->GetFloat4(::scythe::D3D11_GRAPHICS_DEVICE_FLOAT4_TO_GET::D3D11_GRAPHICS_DEVICE_CLEAR_COLOR);
+			m_Context.i_Context->ClearRenderTargetView(i_RenderTargetView, &m_ClearColor.x);
+		}
+#endif // SC_REFERENCE
 		return true;
 	}
+}
+#if SC_REFERENCE
+// recreates the render texture and its views when the viewport size changes
+// returns true when the render target is usable (false while minimized or on failure)
+SC_SPECIAL_STATIC bool OnViewportResize(ID3D11Device* aiDevice, ID3D11DeviceContext* aiContext, const float32* aClearColor, UINT aWidth, UINT aHeight, ID3D11Texture2D** apiRenderTexture, ID3D11ShaderResourceView** apiRenderTextureView, ID3D11RenderTargetView** apiRenderTargetView) {
+	if (!aWidth || !aHeight) {
+		return false;
+	}
+	D3D11_TEXTURE2D_DESC m_TextureDesc;
+	(*apiRenderTexture)->GetDesc(&m_TextureDesc);
+	if (m_TextureDesc.Width == aWidth && m_TextureDesc.Height == aHeight) {
+		return true;
+	}
+	m_TextureDesc.Width = aWidth;
+	m_TextureDesc.Height = aHeight;
+	/* the new views are made first, so a failure leaves the old ones intact */
+	ID3D11Texture2D* i_NewTexture = NULL;
+	ID3D11ShaderResourceView* i_NewTextureView = NULL;
+	ID3D11RenderTargetView* i_NewTargetView = NULL;
+	if (FAILED(aiDevice->CreateTexture2D(&m_TextureDesc, NULL, &i_NewTexture))) {
+		SC_SMART_CHECK(false, "Failed to create the render texture during resize");
+		return false;
+	}
+	if (FAILED(aiDevice->CreateShaderResourceView(i_NewTexture, NULL, &i_NewTextureView))) {
+		i_NewTexture->Release();
+		SC_SMART_CHECK(false, "Failed to create the render texture view during resize");
+		return false;
+	}
+	if (FAILED(aiDevice->CreateRenderTargetView(i_NewTexture, NULL, &i_NewTargetView))) {
+		i_NewTextureView->Release();
+		i_NewTexture->Release();
+		SC_SMART_CHECK(false, "Failed to create the render target view during resize");
+		return false;
+	}
+	aiContext->ClearRenderTargetView(i_NewTargetView, aClearColor);
+	(*apiRenderTargetView)->Release();
+	(*apiRenderTextureView)->Release();
+	(*apiRenderTexture)->Release();
+	*apiRenderTexture = i_NewTexture;
+	*apiRenderTextureView = i_NewTextureView;
+	*apiRenderTargetView = i_NewTargetView;
+	return true;
+}
+/* nothing to do here: the base class stores m_Transform (under the lock) and Render uploads it */
+void scythe::D3D11AlbedoPipeline::ReactionForTransformChange()
+{
+}
+void scythe::D3D11AlbedoPipeline::Render(std::function<void()> ahDraw, bool aDepthEnabled)
+{
+	/* SetDepth takes the context lock itself, so it has to come before this function takes it */
+	i_Device->SetDepth(aDepthEnabled);
+	{
+		SC_WRITE_LOCK(h_GeneralMutex);
+		D3D11Context m_Context = i_Device->GetContext();
+		ID3D11DeviceContext* i_D3DContext = m_Context.i_Context;
+		const D3D11_VIEWPORT m_Viewport = i_Device->GetViewport();
+		const float4 m_ClearColor = i_Device->GetFloat4(::scythe::D3D11_GRAPHICS_DEVICE_FLOAT4_TO_GET::D3D11_GRAPHICS_DEVICE_CLEAR_COLOR);
+		if (!OnViewportResize(static_cast<ID3D11Device*>(i_Device->GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_D3D11_DEVICE)), i_D3DContext, &m_ClearColor.x, static_cast<UINT>(m_Viewport.Width), static_cast<UINT>(m_Viewport.Height), &i_RenderTexture, &i_RenderTextureView, &i_RenderTargetView)) {
+			return;
+		}
+		i_D3DContext->UpdateSubresource(i_TransformBuffer, 0, NULL, &m_Transform, 0, 0);
+		i_D3DContext->OMSetRenderTargets(1, &i_RenderTargetView, static_cast<ID3D11DepthStencilView*>(i_Device->GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_DEPTH_STENCIL_VIEW)));
+		i_D3DContext->IASetInputLayout(i_InputLayout);
+		i_D3DContext->VSSetShader(i_VertexShader, NULL, 0);
+		i_D3DContext->PSSetShader(i_PixelShader, NULL, 0);
+		i_D3DContext->VSSetConstantBuffers(0, 1, &i_TransformBuffer);
+		i_D3DContext->PSSetShaderResources(0, 1, &i_Texture);
+		i_D3DContext->PSSetSamplers(0, 1, &i_Sampler);
+	}
+	/* both locks are released here, because the draw callback takes the context lock itself */
+	ahDraw();
+}
+/* albedo is unlit, so the lights are only kept to satisfy the common pipeline interface */
+void scythe::D3D11AlbedoPipeline::SetLights(const std::vector<LIGHT_METADATA>& aMetadata)
+{
+	SC_WRITE_LOCK(h_GeneralMutex);
+	m_Lights = aMetadata;
+}
+/* copies the private target into the master target, then clears it for the next frame */
+void scythe::D3D11AlbedoPipeline::Update()
+{
+	/* Reset takes the context lock itself */
+	i_Device->Reset();
+	SC_WRITE_LOCK(h_GeneralMutex);
+	D3D11Context m_Context = i_Device->GetContext();
+	const D3D11_VIEWPORT m_Viewport = i_Device->GetViewport();
+	const float4 m_ClearColor = i_Device->GetFloat4(::scythe::D3D11_GRAPHICS_DEVICE_FLOAT4_TO_GET::D3D11_GRAPHICS_DEVICE_CLEAR_COLOR);
+	if (!OnViewportResize(static_cast<ID3D11Device*>(i_Device->GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_D3D11_DEVICE)), m_Context.i_Context, &m_ClearColor.x, static_cast<UINT>(m_Viewport.Width), static_cast<UINT>(m_Viewport.Height), &i_RenderTexture, &i_RenderTextureView, &i_RenderTargetView)) {
+		return;
+	}
+	ID3D11Resource* i_MasterTexture = NULL;
+	static_cast<ID3D11RenderTargetView*>(i_Device->GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_MASTER_RTV))->GetResource(&i_MasterTexture);
+	m_Context.i_Context->CopyResource(i_MasterTexture, i_RenderTexture);
+	i_MasterTexture->Release();
+	m_Context.i_Context->ClearRenderTargetView(i_RenderTargetView, &m_ClearColor.x);
+}
+#else
+namespace scythe {
 	void D3D11AlbedoPipeline::ReactionForTransformChange()
 	{
 	}
@@ -139,6 +247,9 @@ namespace scythe {
 	{
 
 	}
+}
+#endif // SC_REFERENCE
+namespace scythe {
 	void D3D11AlbedoPipeline::Dismiss()
 	{
 		SC_WIN32_RELEASE(i_RenderTargetView);
