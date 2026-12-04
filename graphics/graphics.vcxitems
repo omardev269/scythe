@@ -1,5 +1,39 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imgui.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imgui_demo.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imgui_draw.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imgui_tables.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imgui_widgets.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\outsider\imgui\backends\imgui_impl_dx11.cpp">
+      <ExcludedFromBuild Condition="'$(MSBuildProjectName)' != 'graphics_win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\outsider\imgui\backends\imgui_impl_sdl3.cpp">
+      <ExcludedFromBuild Condition="'$(MSBuildProjectName)' != 'graphics_win32'">true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imconfig.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imgui.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imgui_internal.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imstb_rectpack.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imstb_textedit.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imstb_truetype.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\outsider\imgui\backends\imgui_impl_dx11.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\outsider\imgui\backends\imgui_impl_sdl3.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)..\outsider\imgui\LICENSE.txt" />
+  </ItemGroup>
   <PropertyGroup Label="Globals">
     <MSBuildAllProjects Condition="'$(MSBuildVersion)' == '' Or '$(MSBuildVersion)' &lt; '16.0'">$(MSBuildAllProjects);$(MSBuildThisFileFullPath)</MSBuildAllProjects>
     <HasSharedItems>true</HasSharedItems>
@@ -15,6 +49,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)src\d3d11graphicsdevice.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\freeflycam.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\IGraphicsDevice.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\d3d11graphicsscene.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)src\IGraphicsScene.cpp" />
@@ -27,6 +62,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)..\common\graphics\IGraphicsDevice.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\common\graphics\IGraphicsScene.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)..\common\graphics\IGraphicsPipeline.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\common\graphics\freeflycam.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)src\d3d11graphicsscene.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)src\ID3D11GraphicsPipeline.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)src\d3d11albedographicspipeline.h" />

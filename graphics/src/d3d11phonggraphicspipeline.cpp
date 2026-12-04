@@ -2,7 +2,7 @@
 /* graphics pipeline impl */
 
 // 1 selects the commented reference implementation of this file's methods, 0 selects the original stubs.
-#define SC_REFERENCE 0
+#define SC_REFERENCE 1
 #include <d3d11phonggraphicspipeline.h>
 
 #ifdef SC_ALLOW_D3D11
@@ -304,7 +304,7 @@ void scythe::D3D11PhongPipeline::SetLights(const std::vector<LIGHT_METADATA>& aM
 		m_ConstantBufferData.SimpleLights[m_Index].Position = m_Light.Position;
 		m_ConstantBufferData.SimpleLights[m_Index].Range = m_Light.Range;
 		m_ConstantBufferData.SimpleLights[m_Index].Color = m_Light.Color;
-		m_ConstantBufferData.SimpleLights[m_Index].Use = m_Light.Use; /* use means if the shader should use the light in rendering - due to the infinite-thread system of GPUs I do not use an if statement, but a multiply with the color (color * use) */
+		m_ConstantBufferData.SimpleLights[m_Index].Use = 1.0f; /* use means if the shader should use the light in rendering - due to the infinite-thread system of GPUs I do not use an if statement, but a multiply with the color (color * use) */
 		m_Index++;
 	}
 }
@@ -391,15 +391,13 @@ void scythe::D3D11PhongPipeline::Update()
 	SC_WRITE_LOCK(h_GeneralMutex);
 	D3D11Context m_Context = i_Device->GetContext();
 	const D3D11_VIEWPORT m_Viewport = i_Device->GetViewport();
-	const float4 m_ClearColor = { 0,0,0,0 };
-	if (OnViewportResize(static_cast<ID3D11Device*>(i_Device->GetPointer(D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_D3D11_DEVICE)), m_Context.i_Context, &m_ClearColor.x, static_cast<UINT>(m_Viewport.Width), static_cast<UINT>(m_Viewport.Height), &i_RenderTexture, &i_RenderTextureView, &i_RenderTargetView))
-	{
-		ID3D11Resource* i_MasterTexture = NULL;
-		static_cast<ID3D11RenderTargetView*>(i_Device->GetPointer(D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_MASTER_RTV))->GetResource(&i_MasterTexture);
-		m_Context.i_Context->CopyResource(i_MasterTexture, i_RenderTexture);
-		i_MasterTexture->Release(); /* releases OUR reference */
-		m_Context.i_Context->ClearRenderTargetView(i_RenderTargetView, &m_ClearColor.x); /* so we eliminate the reason for a BeginFrame */
-	}
+	const float4 m_ClearColor = i_Device->GetFloat4(D3D11_GRAPHICS_DEVICE_FLOAT4_TO_GET::D3D11_GRAPHICS_DEVICE_CLEAR_COLOR);
+	OnViewportResize(static_cast<ID3D11Device*>(i_Device->GetPointer(D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_D3D11_DEVICE)), m_Context.i_Context, &m_ClearColor.x, static_cast<UINT>(m_Viewport.Width), static_cast<UINT>(m_Viewport.Height), &i_RenderTexture, &i_RenderTextureView, &i_RenderTargetView);
+	ID3D11Resource* i_MasterTexture = NULL;
+	static_cast<ID3D11RenderTargetView*>(i_Device->GetPointer(D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_MASTER_RTV))->GetResource(&i_MasterTexture);
+	m_Context.i_Context->CopyResource(i_MasterTexture, i_RenderTexture);
+	i_MasterTexture->Release(); /* releases OUR reference */
+	m_Context.i_Context->ClearRenderTargetView(i_RenderTargetView, &m_ClearColor.x); /* so we eliminate the reason for a BeginFrame */
 }
 #endif // SC_REFERENCE
 namespace scythe {

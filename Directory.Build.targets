@@ -1,0 +1,7 @@
+<Project>
+	<ItemDefinitionGroup Condition="'$(MSBuildProjectName)' == 'core_win32' Or '$(MSBuildProjectName)' == 'graphics_win32' Or '$(MSBuildProjectName)' == 'runtime_win32'">
+	<ClCompile>
+	  <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)outsider\imgui;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+	</ClCompile>
+  </ItemDefinitionGroup>
+</Project>

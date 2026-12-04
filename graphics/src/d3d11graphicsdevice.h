@@ -61,6 +61,10 @@ namespace scythe {
 		RECT m_OldRect;
 		bool m_Warp;
 		bool m_DepthEnabled;
+#ifdef SC_ALLOW_IMGUI
+		bool m_ImGuiInitialized;
+		bool m_ImGuiFrameStarted;
+#endif // SC_ALLOW_IMGUI
 		void BindDeviceDefaults(ID3D11DeviceContext* aiContext);
 	public:
 		bool Create(Window* apWindow);

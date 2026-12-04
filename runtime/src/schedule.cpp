@@ -8,6 +8,7 @@
 #include <runtime/exposition.h>
 #include <runtime/game.h>
 #include "timeint.h"
+#include <core/stdlib.h>
 
 enum { SC_RUNTIME_EXIT_FAILURE = 0xD };
 
@@ -50,6 +51,7 @@ int scythe_schedule()
 		SC_SMART_CHECK(false, "Window creation failed");
 		m_ExitCode = SC_RUNTIME_EXIT_FAILURE;
 	}
+	system("pause");
 	if (scythe::g_pWindow && !m_ExitCode) {
 		scythe::CreateGraphicsDevice(scythe::g_iGraphicsDevice, scythe::g_pWindow);
 		if (!scythe::g_iGraphicsDevice) {
@@ -76,13 +78,13 @@ int scythe_schedule()
 	if (m_GameStarted) {
 		end_game();
 	}
-	if (scythe::g_pWindow) {
-		scythe::g_pWindow->Dismiss();
-		scythe::g_pWindow = NULL;
-	}
 	if (scythe::g_iGraphicsDevice) {
 		scythe::g_iGraphicsDevice->Dismiss();
 		scythe::g_iGraphicsDevice = NULL;
+	}
+	if (scythe::g_pWindow) {
+		scythe::g_pWindow->Dismiss();
+		scythe::g_pWindow = NULL;
 	}
 	if (m_TimeStarted) {
 		sc_deinit_time();

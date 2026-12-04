@@ -436,48 +436,6 @@ void scythe::D3D11GraphicsScene::Render(IGraphicsPipeline* aiPipeline, const mat
 	i_Pipeline->SetRenderSampler(NULL);
 }
 
-// Draws straight into whatever target is currently bound, with the scene's own unlit albedo shaders.
-void scythe::D3D11GraphicsScene::AlbedoRender(const matrix4x4& aPV)
-{
-	D3D11Context m_Context = i_GraphicsDevice->GetContext();
-	ID3D11DeviceContext* i_Context = m_Context.i_Context;
-	i_Context->PSSetShader(i_AlbedoPixelShader, NULL, 0);
-	i_Context->VSSetShader(i_AlbedoVertexShader, NULL, 0);
-	i_Context->VSSetConstantBuffers(0, 1, &i_AlbedoConstantBuffer);
-	i_Context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-	i_Context->IASetInputLayout(i_InputLayout);
-	i_Context->PSSetShaderResources(0, 1, &i_WhiteTextureSRV);
-	i_Context->PSSetSamplers(0, 1, &i_WhiteSampler);
-	for (D3D11Object* p_Object : m_Objects) {
-		if (!p_Object) continue;
-		// The albedo input layout reads position (3 floats) and texcoord (2 floats).
-		if (p_Object->m_Stride < 5 * sizeof(float32)) {
-			SC_SMART_CHECK(false, "Object vertex stride is too small for the albedo input layout");
-			continue;
-		}
-		UINT m_Stride = p_Object->m_Stride;
-		UINT m_Offset = 0;
-		i_Context->IASetVertexBuffers(0, 1, &p_Object->i_VertexBuffer, &m_Stride, &m_Offset);
-		i_Context->IASetIndexBuffer(p_Object->i_IndexBuffer, DXGI_FORMAT_R16_UINT, 0);
-		for (const ClearClumpD3D11& r_Clump : p_Object->m_Clumps) {
-			const CLUMP_METADATA& r_Metadata = r_Clump.Metadata;
-			if (r_Clump.Expired || r_Metadata.NumIndices == 0) continue;
-			if (!ClumpDrawIsValid(*p_Object, r_Metadata)) {
-				SC_SMART_CHECK(false, "Clump draw exceeds its buffer allocation");
-				continue;
-			}
-			// WRITE_DISCARD gives every draw its own copy of the matrix, so earlier queued draws are unaffected.
-			D3D11_MAPPED_SUBRESOURCE m_Mapped = {};
-			if (FAILED(i_Context->Map(i_AlbedoConstantBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &m_Mapped))) {
-				SC_SMART_CHECK(false, "Failed to map the albedo constant buffer");
-				continue;
-			}
-			MultiplySceneTransform(static_cast<float32*>(m_Mapped.pData), aPV, r_Metadata.Transform);
-			i_Context->Unmap(i_AlbedoConstantBuffer, 0);
-			i_Context->DrawIndexed(r_Metadata.NumIndices, static_cast<UINT>(r_Metadata.StartIndex), 0);
-		}
-	}
-}
 #else
 scythe::LightID scythe::D3D11GraphicsScene::CreateLight(const LIGHT_METADATA& aMetadata)
 {

@@ -7,6 +7,11 @@
 #include <core/stdlib.h>
 #include <stdio.h>
 #include <wchar.h>
+#ifdef SC_ALLOW_IMGUI
+#include <imgui.h>
+#include <backends/imgui_impl_dx11.h>
+#include <backends/imgui_impl_sdl3.h>
+#endif // SC_ALLOW_IMGUI
 
 SC_SPECIAL_STATIC void sc_to_nstr(const WCHAR* aString, char* aOutString, size_t aOutStringSize) {
 	SC_SMART_CHECK(aOutStringSize > 0, "Output string size must be greater than 0");
@@ -48,6 +53,10 @@ bool scythe::D3D11GraphicsDevice::Create(Window* apWindow)
 	m_GpuName[0] = '\0';
 	m_Warp = false;
 	m_DepthEnabled = true;
+#ifdef SC_ALLOW_IMGUI
+	m_ImGuiInitialized = false;
+	m_ImGuiFrameStarted = false;
+#endif // SC_ALLOW_IMGUI
 	m_ClearColor = { 0.4f, 0.6f, 1.0f, 1.0f };
 	memset(&m_Viewport, 0, sizeof(m_Viewport));
 	memset(&m_OldRect, 0, sizeof(m_OldRect));
@@ -202,6 +211,25 @@ bool scythe::D3D11GraphicsDevice::Create(Window* apWindow)
 		SC_WIN32_DISMISS_SMART_CHECK(i_Device->CreateBlendState(&m_Desc, &i_TransparencyBlendState), "Failed to create the transparency blend state");
 	}
 	BindDeviceDefaults(i_Context);
+#ifdef SC_ALLOW_IMGUI
+	ImGui::SetCurrentContext(p_Window->GetImGuiContext());
+	if (m_FeatureLevel < D3D_FEATURE_LEVEL_10_0) {
+		SC_LOG("ImGui Direct3D 11 backend requires feature level 10.0 or higher");
+		Dismiss();
+		return false;
+	}
+	if (!ImGui_ImplDX11_Init(i_Device, i_Context)) {
+		SC_LOG("ImGui Direct3D 11 backend initialization failed");
+		Dismiss();
+		return false;
+	}
+	m_ImGuiInitialized = true;
+	if (!ImGui_ImplDX11_CreateDeviceObjects()) {
+		SC_LOG("ImGui Direct3D 11 device object creation failed");
+		Dismiss();
+		return false;
+	}
+#endif // SC_ALLOW_IMGUI
 	SC_LOG("D3D11 graphics device created");
 	return true;
 }
@@ -236,22 +264,8 @@ float4 scythe::D3D11GraphicsDevice::GetFloat4(::scythe::D3D11_GRAPHICS_DEVICE_FL
 	SC_SMART_CHECK(false, "Invalid D3D11 graphics-device float4 selector");
 	return float4{ 0.0f, 0.0f, 0.0f, 0.0f };
 }
-SC_SPECIAL_STATIC bool OnWindowResize(HWND ahWindow, IDXGIFactory* aiFactory, ID3D11Device* aiGraphicsDevice, ID3D11RenderTargetView** apiRenderTargetView, ID3D11DepthStencilView** apiDepthStencilView, IDXGISwapChain** apiSwapchain, D3D11_VIEWPORT* apViewport, ID3D11DeviceContext* aiContext)
+SC_SPECIAL_STATIC bool OnWindowResize(HWND ahWindow, uint32 m_Width, uint32 m_Height, IDXGIFactory* aiFactory, ID3D11Device* aiGraphicsDevice, ID3D11RenderTargetView** apiRenderTargetView, ID3D11DepthStencilView** apiDepthStencilView, IDXGISwapChain** apiSwapchain, D3D11_VIEWPORT* apViewport, ID3D11DeviceContext* aiContext)
 {
-	uint32 m_Width;
-	uint32 m_Height;
-	{
-		RECT m_WindowRect;
-		if (!GetClientRect(ahWindow, &m_WindowRect)) {
-			SC_SMART_CHECK(false, "Failed to get the client rect during resize");
-			return false;
-		}
-		m_Width = m_WindowRect.right - m_WindowRect.left;
-		m_Height = m_WindowRect.bottom - m_WindowRect.top;
-	}
-	if (!m_Width || !m_Height) {
-		return false;
-	}
 	if (*apiRenderTargetView) {
 		(*apiRenderTargetView)->Release();
 		*apiRenderTargetView = NULL;
@@ -367,7 +381,7 @@ void scythe::D3D11GraphicsDevice::BeginFrame()
 		uint32 m_Width = (uint32)(m_WindowRect.right - m_WindowRect.left);
 		uint32 m_Height = (uint32)(m_WindowRect.bottom - m_WindowRect.top);
 		if (m_Width && m_Height && memcmp(&m_WindowRect, &m_OldRect, sizeof(RECT)) != 0) {
-			if (!OnWindowResize(h_Window, i_DxgiFactory, i_Device, &i_MasterRtv, &i_DepthStencilView, &i_DxgiSwapchain, &m_Viewport, m_Context.i_Context)) {
+			if (!OnWindowResize(h_Window, m_Width, m_Height, i_DxgiFactory, i_Device, &i_MasterRtv, &i_DepthStencilView, &i_DxgiSwapchain, &m_Viewport, m_Context.i_Context)) {
 				return;
 			}
 			m_OldRect = m_WindowRect;
@@ -376,13 +390,41 @@ void scythe::D3D11GraphicsDevice::BeginFrame()
 	BindDeviceDefaults(m_Context.i_Context);
 	m_Context.i_Context->ClearRenderTargetView(i_MasterRtv, &m_ClearColor.x);
 	m_Context.i_Context->ClearDepthStencilView(i_DepthStencilView, D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.0f, 0);
+#ifdef SC_ALLOW_IMGUI
+	ImGui::SetCurrentContext(p_Window->GetImGuiContext());
+	ImGui_ImplDX11_NewFrame();
+	ImGui_ImplSDL3_NewFrame();
+	ImGui::NewFrame();
+	m_ImGuiFrameStarted = true;
+#endif // SC_ALLOW_IMGUI
 }
 void scythe::D3D11GraphicsDevice::EndFrame()
 {
+#ifdef SC_ALLOW_IMGUI
+	if (m_ImGuiFrameStarted) {
+		ImGui::SetCurrentContext(p_Window->GetImGuiContext());
+		ImGui::Render();
+		m_ImGuiFrameStarted = false;
+		D3D11Context m_Context = GetContext();
+		m_Context.i_Context->OMSetRenderTargets(1, &i_MasterRtv, NULL);
+		ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+	}
+#endif // SC_ALLOW_IMGUI
 	SC_WIN32_SMART_CHECK(i_DxgiSwapchain->Present(0, 0), "Failed to present to the window");
 }
 void scythe::D3D11GraphicsDevice::Dismiss()
 {
+#ifdef SC_ALLOW_IMGUI
+	if (m_ImGuiInitialized) {
+		ImGui::SetCurrentContext(p_Window->GetImGuiContext());
+		if (m_ImGuiFrameStarted) {
+			ImGui::EndFrame();
+			m_ImGuiFrameStarted = false;
+		}
+		ImGui_ImplDX11_Shutdown();
+		m_ImGuiInitialized = false;
+	}
+#endif // SC_ALLOW_IMGUI
 	SC_WIN32_RELEASE(i_MasterRtv);
 	SC_WIN32_RELEASE(i_DepthStencilView);
 	SC_WIN32_RELEASE(i_DepthStencilStateEnabled);

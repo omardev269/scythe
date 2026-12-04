@@ -221,6 +221,7 @@ void scythe::D3D11AlbedoPipeline::Update()
 	const D3D11_VIEWPORT m_Viewport = i_Device->GetViewport();
 	const float4 m_ClearColor = i_Device->GetFloat4(::scythe::D3D11_GRAPHICS_DEVICE_FLOAT4_TO_GET::D3D11_GRAPHICS_DEVICE_CLEAR_COLOR);
 	if (!OnViewportResize(static_cast<ID3D11Device*>(i_Device->GetPointer(::scythe::D3D11_GRAPHICS_DEVICE_POINTER_TO_GET::D3D11_GRAPHICS_DEVICE_D3D11_DEVICE)), m_Context.i_Context, &m_ClearColor.x, static_cast<UINT>(m_Viewport.Width), static_cast<UINT>(m_Viewport.Height), &i_RenderTexture, &i_RenderTextureView, &i_RenderTargetView)) {
+		m_Context.i_Context->ClearRenderTargetView(i_RenderTargetView, &m_ClearColor.x);
 		return;
 	}
 	ID3D11Resource* i_MasterTexture = NULL;

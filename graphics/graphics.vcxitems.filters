@@ -1,6 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="ImGui">
+      <UniqueIdentifier>{f8150501-3a93-46f8-a3a6-66b28b593447}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ImGui\win32">
+      <UniqueIdentifier>{bff36b31-26a6-44d8-824b-8c319893c7c7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ImGui\SDL3">
+      <UniqueIdentifier>{68446052-f181-4efb-88a5-0658ce4a6c8c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="core\freeflycam">
+      <UniqueIdentifier>{7ee00622-7d65-4e25-91be-bcd2d8bac39b}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imgui.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imgui_demo.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imgui_draw.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imgui_tables.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imgui_widgets.cpp">
+      <Filter>ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\outsider\imgui\backends\imgui_impl_dx11.cpp">
+      <Filter>ImGui\win32</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)..\outsider\imgui\backends\imgui_impl_sdl3.cpp">
+      <Filter>ImGui\SDL3</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)src\freeflycam.cpp">
+      <Filter>core\freeflycam</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imconfig.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imgui.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imgui_internal.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imstb_rectpack.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imstb_textedit.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\outsider\imgui\imstb_truetype.h">
+      <Filter>ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\outsider\imgui\backends\imgui_impl_dx11.h">
+      <Filter>ImGui\win32</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\outsider\imgui\backends\imgui_impl_sdl3.h">
+      <Filter>ImGui\SDL3</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)..\common\graphics\freeflycam.h">
+      <Filter>core\freeflycam</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)..\outsider\imgui\LICENSE.txt">
+      <Filter>ImGui</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
     <Filter Include="core">
       <UniqueIdentifier>{bd66e60b-4390-49b3-8624-970d9f469e6b}</UniqueIdentifier>
     </Filter>
