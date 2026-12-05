@@ -111,9 +111,7 @@ bool scythe::D3D11GraphicsDevice::Create(Window* apWindow)
 			SC_LOG("Feature level: 9.1");
 		}
 		else {
-			SC_LOG("Feature level: unknown");
-			Dismiss();
-			return false;
+			SC_DISMISS_SMART_CHECK(false, "Invalid D3D11 feature level");
 		}
 	}
 	SC_WIN32_DISMISS_SMART_CHECK(i_Device->QueryInterface(__uuidof(IDXGIDevice) /* we want an IDXGIDevice */, (void**)&i_DxgiDevice), "Failed to get the IDXGIDevice");
@@ -127,7 +125,7 @@ bool scythe::D3D11GraphicsDevice::Create(Window* apWindow)
 		sc_to_nstr(m_AdapterDesc.Description, m_GpuName, sizeof(m_GpuName));
 		SC_LOG(m_GpuName);
 		char m_VramString[256];
-		snprintf(m_VramString, sizeof(m_VramString), "VRAM: %lluMB (%lluMiB total)", m_VramBytes / 1024 / 1024, m_AllVramBytes / 1024 / 1024);
+		snprintf(m_VramString, sizeof(m_VramString), "VRAM: %lluMIB (%lluMiB total)", m_VramBytes / 1024 / 1024, m_AllVramBytes / 1024 / 1024);
 		SC_LOG(m_VramString);
 	}
 	SC_WIN32_DISMISS_SMART_CHECK(i_DxgiAdapter->GetParent(__uuidof(IDXGIFactory), (void**)&i_DxgiFactory), "Failed to get the IDXGIFactory");

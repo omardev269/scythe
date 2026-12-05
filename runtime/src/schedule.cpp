@@ -28,7 +28,7 @@ int scythe_schedule()
 {
 	int m_ExitCode = 0;
 	bool m_GameStarted = false;
-	bool m_TimeStarted;
+	bool m_TimeStarted = false;
 	largefloat m_LastTime = 0;
 	sc_engine_start();
 	m_TimeStarted = sc_init_time();
@@ -47,7 +47,7 @@ int scythe_schedule()
 		SC_SMART_CHECK(false, "Window allocation failed");
 		m_ExitCode = SC_RUNTIME_EXIT_FAILURE;
 	}
-	if (scythe::g_pWindow && !scythe::g_pWindow->Create("AlhamdullIllah!", 800, 600)) {
+	if (scythe::g_pWindow && !scythe::g_pWindow->Create("hey!", 800, 600)) {
 		SC_SMART_CHECK(false, "Window creation failed");
 		m_ExitCode = SC_RUNTIME_EXIT_FAILURE;
 	}
