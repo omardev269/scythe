@@ -1,0 +1,13 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/engine/">
+    <Project Path="core/core.vcxproj" Id="f53d4c34-afff-4381-b4a1-5aff60e2ff58" />
+    <Project Path="root/root.vcxproj" Id="17aa8ee8-1f4f-4e44-988e-bde7d9ea0a52" />
+  </Folder>
+  <Folder Name="/game/">
+    <Project Path="game_/game_.vcxproj" Id="8ef32e15-86a4-4b2c-b3ff-12372babe48c" />
+  </Folder>
+</Solution>

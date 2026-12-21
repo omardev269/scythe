@@ -1,55 +1,47 @@
 // BismIllahIRRahmaanIRRaheem
-/* allocation system */
-
-#include <core/core.h>
-#include <core/stdlib.h>
+#include <core/memory.h>
 #include <core/Windows.h>
+#include <core/stdlib.h>
 
-#ifdef SC_WINDOWS
-HANDLE g_hHeap = NULL;
-#endif // SC_WINDOWS
+/*
+* the reason HeapAlloc is preferred is because HeapAlloc doesn't play funny with the memory
+* and fill it with special characters which ultimately destroys performance in most scenarios
+*/
 
-SC_SPECIAL_STATIC void sc_heap_error()
-{
-#ifdef SC_WINDOWS
-	MessageBoxA(NULL, "Core Error!", "Fatal", MB_ICONERROR | MB_OK);
-#else
-	puts("Fatal\nCore Error!");
-#endif // SC_WINDOWS
-	exit(0xACAE);
-}
+#ifdef SC_WIN32
+HANDLE g_hHeap;
+#endif // SC_WIN32
 
-void sc_allocator_start()
-{
-#ifdef SC_WINDOWS
+void sc_alloc_c_start() {
+#ifdef SC_WIN32
 	g_hHeap = HeapCreate(HEAP_GENERATE_EXCEPTIONS, 0, 0);
-	if (!g_hHeap) {
-		sc_heap_error();
-	}
-#endif // SC_WINDOWS
+#endif // SC_WIN32
 }
 
-void sc_allocator_end()
-{
-#ifdef SC_WINDOWS
+void sc_alloc_c_end() {
+#ifdef SC_WIN32
 	HeapDestroy(g_hHeap);
-#endif // SC_WINDOWS
+#endif // SC_WIN32
 }
 
-void* sc_alloc(size_t aSize)
+void sc_zero_memory(void* apMemory, size_t aByteSize)
 {
-#ifdef SC_WINDOWS
-	return HeapAlloc(g_hHeap, 0, aSize);
-#else
-	return malloc(aSize);
-#endif // SC_WINDOWS
+	memset(apMemory, 0, aByteSize);
 }
 
-void sc_free(void* aPtr)
-{
-#ifdef SC_WINDOWS
-	HeapFree(g_hHeap, 0, aPtr);
+void* sc_alloc(size_t aByteSize) {
+#ifdef SC_WIN32
+	return HeapAlloc(g_hHeap, 0, aByteSize);
 #else
-	free(aPtr);
-#endif // SC_WINDOWS
+	return malloc(aByteSize);
+#endif // SC_WIN32
+}
+
+void sc_free(void* apMemory)
+{
+#ifdef SC_WIN32
+	HeapFree(g_hHeap, 0, apMemory);
+#else
+	free(apMemory);
+#endif // SC_WIN32
 }

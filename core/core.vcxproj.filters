@@ -1,0 +1,66 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="core">
+      <UniqueIdentifier>{57f48573-fffa-4ee6-9519-a6c468fa8250}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="core\memory">
+      <UniqueIdentifier>{eb6cc36f-a422-4788-bc64-5805ea9114c3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="header_wrappers">
+      <UniqueIdentifier>{79ba8f89-0b9e-4d4e-ac6b-6c378afc82b1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="core\window">
+      <UniqueIdentifier>{a9ef4a42-d152-4ba9-88d4-63ca239ac853}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="core\debug">
+      <UniqueIdentifier>{cc753396-fd98-4fe3-8f5c-e0586fee0a9c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="core\debug\win32">
+      <UniqueIdentifier>{14e4f4d8-3596-415d-87ec-e308d8764a8f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="core\window\win32">
+      <UniqueIdentifier>{7e53be95-6b21-43e4-bcb2-21d1995b3878}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\common\core\memory.h">
+      <Filter>core\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\core\coredef.h">
+      <Filter>core</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\core\Windows.h">
+      <Filter>header_wrappers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\core\stdlib.h">
+      <Filter>header_wrappers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\core\window.h">
+      <Filter>core\window</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\core\stdio.h">
+      <Filter>header_wrappers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\core\debug.h">
+      <Filter>core\debug</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\core\win32_debug.h">
+      <Filter>core\debug\win32</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\alloc.c">
+      <Filter>core\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="src\debug.c">
+      <Filter>core\debug</Filter>
+    </ClCompile>
+    <ClCompile Include="src\win32_window.c">
+      <Filter>core\window\win32</Filter>
+    </ClCompile>
+    <ClCompile Include="src\win32_status.c">
+      <Filter>core\debug\win32</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>
