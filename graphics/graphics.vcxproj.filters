@@ -21,10 +21,16 @@
     <ClInclude Include="..\common\graphics\coredef.h">
       <Filter>core\core</Filter>
     </ClInclude>
+    <ClInclude Include="src\d3d11_graphics_device.h">
+      <Filter>core\device\d3d11</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\IGraphicsDevice.cpp">
       <Filter>core\device</Filter>
+    </ClCompile>
+    <ClCompile Include="src\d3d11_graphics_device.cpp">
+      <Filter>core\device\d3d11</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

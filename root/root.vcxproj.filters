@@ -10,6 +10,9 @@
     <Filter Include="subsystems\profiling">
       <UniqueIdentifier>{a1bd6c72-591b-439c-badb-d210e2f52619}</UniqueIdentifier>
     </Filter>
+    <Filter Include="subsystems\graphics%28manager%29">
+      <UniqueIdentifier>{c6a60b97-83d4-47ac-8418-9813b2270a4d}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\entry.cpp">
@@ -25,6 +28,9 @@
     </ClInclude>
     <ClInclude Include="..\common\root\profiling.h">
       <Filter>subsystems\profiling</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\root\graphics.h">
+      <Filter>subsystems\graphics%28manager%29</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

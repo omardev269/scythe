@@ -16,9 +16,6 @@
     <Filter Include="core\debug">
       <UniqueIdentifier>{cc753396-fd98-4fe3-8f5c-e0586fee0a9c}</UniqueIdentifier>
     </Filter>
-    <Filter Include="core\debug\win32">
-      <UniqueIdentifier>{14e4f4d8-3596-415d-87ec-e308d8764a8f}</UniqueIdentifier>
-    </Filter>
     <Filter Include="core\window\win32">
       <UniqueIdentifier>{7e53be95-6b21-43e4-bcb2-21d1995b3878}</UniqueIdentifier>
     </Filter>
@@ -27,6 +24,12 @@
     </Filter>
     <Filter Include="core\time\win32">
       <UniqueIdentifier>{74f22a5e-9fc1-46eb-b7e1-6f48d4ca3a2e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="core\win32_tools">
+      <UniqueIdentifier>{de69fbb7-4522-4637-aa80-6052707b22c9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="core\win32_tools\debug">
+      <UniqueIdentifier>{5a953aa6-6457-417f-9802-767def5d1283}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -51,11 +54,17 @@
     <ClInclude Include="..\common\core\debug.h">
       <Filter>core\debug</Filter>
     </ClInclude>
-    <ClInclude Include="..\common\core\win32_debug.h">
-      <Filter>core\debug\win32</Filter>
-    </ClInclude>
     <ClInclude Include="..\common\core\time.h">
       <Filter>core\time</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\core\d3d11.h">
+      <Filter>header_wrappers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\core\win32_debug.h">
+      <Filter>core\win32_tools\debug</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\core\com_helpers.h">
+      <Filter>core\win32_tools</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -68,11 +77,11 @@
     <ClCompile Include="src\win32_window.c">
       <Filter>core\window\win32</Filter>
     </ClCompile>
-    <ClCompile Include="src\win32_status.c">
-      <Filter>core\debug\win32</Filter>
-    </ClCompile>
     <ClCompile Include="src\win32_time.c">
       <Filter>core\time\win32</Filter>
+    </ClCompile>
+    <ClCompile Include="src\win32_status.c">
+      <Filter>core\win32_tools\debug</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
