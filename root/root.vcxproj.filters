@@ -4,10 +4,27 @@
     <Filter Include="runtime">
       <UniqueIdentifier>{8667f881-6ee2-4d8c-a6cd-8abbd35f9f60}</UniqueIdentifier>
     </Filter>
+    <Filter Include="subsystems">
+      <UniqueIdentifier>{3a561879-4180-48a0-957c-9677e263e3da}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="subsystems\profiling">
+      <UniqueIdentifier>{a1bd6c72-591b-439c-badb-d210e2f52619}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\entry.cpp">
       <Filter>runtime</Filter>
     </ClCompile>
+    <ClCompile Include="src\profiling.c">
+      <Filter>subsystems\profiling</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\common\root\game_exposers.h">
+      <Filter>runtime</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\root\profiling.h">
+      <Filter>subsystems\profiling</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 18
-VisualStudioVersion = 18.13.12511.8 oobstable
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.38010.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "engine", "engine", "{D585295F-7994-3649-1065-7AA403C41681}"
 EndProject
@@ -12,6 +12,8 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "game", "game", "{AE49D761-A782-2099-29A5-159B937B43CB}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "game_", "game_\game_.vcxproj", "{8EF32E15-86A4-4B2C-B3FF-12372BABE48C}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "graphics", "graphics\graphics.vcxproj", "{65DCBD4D-BA49-4B07-A6AF-8F1EAC4D18E2}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -45,6 +47,14 @@ Global
 		{8EF32E15-86A4-4B2C-B3FF-12372BABE48C}.Release|x64.Build.0 = Release|x64
 		{8EF32E15-86A4-4B2C-B3FF-12372BABE48C}.Release|x86.ActiveCfg = Release|Win32
 		{8EF32E15-86A4-4B2C-B3FF-12372BABE48C}.Release|x86.Build.0 = Release|Win32
+		{65DCBD4D-BA49-4B07-A6AF-8F1EAC4D18E2}.Debug|x64.ActiveCfg = Debug|x64
+		{65DCBD4D-BA49-4B07-A6AF-8F1EAC4D18E2}.Debug|x64.Build.0 = Debug|x64
+		{65DCBD4D-BA49-4B07-A6AF-8F1EAC4D18E2}.Debug|x86.ActiveCfg = Debug|Win32
+		{65DCBD4D-BA49-4B07-A6AF-8F1EAC4D18E2}.Debug|x86.Build.0 = Debug|Win32
+		{65DCBD4D-BA49-4B07-A6AF-8F1EAC4D18E2}.Release|x64.ActiveCfg = Release|x64
+		{65DCBD4D-BA49-4B07-A6AF-8F1EAC4D18E2}.Release|x64.Build.0 = Release|x64
+		{65DCBD4D-BA49-4B07-A6AF-8F1EAC4D18E2}.Release|x86.ActiveCfg = Release|Win32
+		{65DCBD4D-BA49-4B07-A6AF-8F1EAC4D18E2}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -53,5 +63,9 @@ Global
 		{F53D4C34-AFFF-4381-B4A1-5AFF60E2FF58} = {D585295F-7994-3649-1065-7AA403C41681}
 		{17AA8EE8-1F4F-4E44-988E-BDE7D9EA0A52} = {D585295F-7994-3649-1065-7AA403C41681}
 		{8EF32E15-86A4-4B2C-B3FF-12372BABE48C} = {AE49D761-A782-2099-29A5-159B937B43CB}
+		{65DCBD4D-BA49-4B07-A6AF-8F1EAC4D18E2} = {D585295F-7994-3649-1065-7AA403C41681}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {3237806A-C521-49FA-B0ED-AD67B267464C}
 	EndGlobalSection
 EndGlobal

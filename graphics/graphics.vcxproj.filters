@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="core">
+      <UniqueIdentifier>{1f691b22-a4d7-4e4d-a934-a4d102ecfafb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="core\device">
+      <UniqueIdentifier>{2bac4c16-466e-4acd-8e4e-2a7e627cd8a6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="core\device\d3d11">
+      <UniqueIdentifier>{62a5afb0-690a-440d-9d4c-d998ed4da25e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="core\core">
+      <UniqueIdentifier>{fa3996fd-d559-47d5-b5ec-c86d8f453d24}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\common\graphics\IGraphicsDevice.h">
+      <Filter>core\device</Filter>
+    </ClInclude>
+    <ClInclude Include="..\common\graphics\coredef.h">
+      <Filter>core\core</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\IGraphicsDevice.cpp">
+      <Filter>core\device</Filter>
+    </ClCompile>
+  </ItemGroup>
+</Project>

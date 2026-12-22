@@ -160,6 +160,11 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\entry.cpp" />
+    <ClCompile Include="src\profiling.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\common\root\game_exposers.h" />
+    <ClInclude Include="..\common\root\profiling.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

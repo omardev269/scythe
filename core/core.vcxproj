@@ -24,6 +24,7 @@
     <ClInclude Include="..\common\core\memory.h" />
     <ClInclude Include="..\common\core\stdio.h" />
     <ClInclude Include="..\common\core\stdlib.h" />
+    <ClInclude Include="..\common\core\time.h" />
     <ClInclude Include="..\common\core\win32_debug.h" />
     <ClInclude Include="..\common\core\window.h" />
     <ClInclude Include="..\common\core\Windows.h" />
@@ -32,6 +33,7 @@
     <ClCompile Include="src\alloc.c" />
     <ClCompile Include="src\debug.c" />
     <ClCompile Include="src\win32_status.c" />
+    <ClCompile Include="src\win32_time.c" />
     <ClCompile Include="src\win32_window.c" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
@@ -87,16 +89,16 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)common;</IncludePath>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir).\common;</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)common;</IncludePath>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir).\common;</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)common;</IncludePath>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir).\common;</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir)common;</IncludePath>
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(SolutionDir).\common;</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
