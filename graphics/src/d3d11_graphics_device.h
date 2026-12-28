@@ -11,6 +11,7 @@ namespace scythe
 		ID3D11Device* i_Device;
 		ID3D11DeviceContext* i_Context;
 		// -- Other Direct3D11 variables
+		HMODULE h_Direct3d11;
 		D3D_FEATURE_LEVEL m_FeatureLevel;
 		// -- DXGI interfaces
 		IDXGIDevice* i_DxgiDevice;

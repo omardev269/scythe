@@ -10,7 +10,7 @@
 #define SC_DISMISS_ON_FAILURE_HRESULT(dHresult) if (!((long)(dHresult) >= 0)) { SetLastError(dHresult); sc_log_win32_status(); SC_LOG("FAILED(%s)", #dHresult); Dismiss(); }
 #endif // SC_WIN32
 
-#define SC_DISMISS_ON_FAILURE(dExpression) if (!(dExpression)) { SC_LOG("(%s) = false", #dExpression); Dismiss(); }s
+#define SC_DISMISS_ON_FAILURE(dExpression) if (!(dExpression)) { SC_LOG("(%s) = false", #dExpression); Dismiss(); }
 // not Windows-only
 #define SC_DISMISS_ON_NULL(dToDismiss) if ((dToDismiss) != NULL) (dToDismiss)->Dismiss()
 #define SC_DISMISS_ON_NULL_NULLIFY(dToDismiss) if ((dToDismiss) != NULL) { dToDismiss = NULL; (dToDismiss)->Dismiss(); }
