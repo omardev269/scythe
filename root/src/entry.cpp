@@ -4,6 +4,7 @@
 #include <core/debug.h>
 #include <root/game_exposers.h>
 #include <root/profiling.h>
+#include <root/graphics.h>
 
 SC_C_CODE_START
 void sc_alloc_c_start();
@@ -27,12 +28,14 @@ int main(int argc, char** argv) {
 	m_WindowDesc.Height = 600;
 	SC_HWINDOW h_Window = sc_window_create(&m_WindowDesc);
 	scythe::g_hMainWindow = h_Window;
+	sc_graphics_start();
 	game_start();
 	while (true)
 	{
 		sc_window_begin_frame(h_Window);
-		sc_window_should_close(h_Window);
+		sc_graphics_begin_frame();
 		bool m_GameContinuation = game_update();
+		sc_graphics_end_frame();
 		sc_profiler_end_frame();
 		if (!m_GameContinuation)
 		{
@@ -41,6 +44,7 @@ int main(int argc, char** argv) {
 	}
 	game_end();
 	sc_window_destroy(h_Window);
+	sc_graphics_end();
 	sc_profiler_end();
 	sc_time_end();
 	sc_alloc_c_end();

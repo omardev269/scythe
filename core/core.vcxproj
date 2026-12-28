@@ -34,7 +34,7 @@
   <ItemGroup>
     <ClCompile Include="src\alloc.c" />
     <ClCompile Include="src\debug.c" />
-    <ClCompile Include="src\win32_status.c" />
+    <ClCompile Include="src\win32_debug.c" />
     <ClCompile Include="src\win32_time.c" />
     <ClCompile Include="src\win32_window.c" />
   </ItemGroup>

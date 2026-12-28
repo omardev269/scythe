@@ -21,6 +21,9 @@
     <ClCompile Include="src\profiling.c">
       <Filter>subsystems\profiling</Filter>
     </ClCompile>
+    <ClCompile Include="src\graphics.cpp">
+      <Filter>subsystems\graphics%28manager%29</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\common\root\game_exposers.h">

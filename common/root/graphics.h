@@ -1,5 +1,6 @@
 // BismIllahIRRahmaanIRRaheem
 #pragma once
+#include <core/coredef.h>
 
 // requires: windowing
 void sc_graphics_start();

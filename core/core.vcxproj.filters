@@ -80,7 +80,7 @@
     <ClCompile Include="src\win32_time.c">
       <Filter>core\time\win32</Filter>
     </ClCompile>
-    <ClCompile Include="src\win32_status.c">
+    <ClCompile Include="src\win32_debug.c">
       <Filter>core\win32_tools\debug</Filter>
     </ClCompile>
   </ItemGroup>
