@@ -23,9 +23,9 @@ SC_C_CODE_STOP
 #define SC_WIN32_ASSERT5(dHresult, dMessageOnFailure) SC_WIN32_ASSERT1(((long)(dHresult) >= 0), dMessageOnFailure)
 #ifdef SC_DEBUG
 // Same as SC_WIN32_ASSERT2 but logs info about the HRESULT's data (not false / true state only on newer platforms) on failure (NOTE: this is very good for using APIs that are not normally going to be using SetLastError)
-#define SC_WIN32_ASSERT6(dHresult) do { if (!((long)(dHresult) >= 0)) { dFunctionOnFailure(); sc_assert_win32_special(#dHresult, "", __LINE__, __FILE__, __func__, dHresult); } } while(0)
+#define SC_WIN32_ASSERT6(dHresult) do { if (!((long)(dHresult) >= 0)) { sc_assert_win32_special(#dHresult, "", __LINE__, __FILE__, __func__, dHresult); } } while(0)
 // Same as SC_WIN32_ASSERT3 but logs info about the HRESULT's data (not false / true state only on newer platforms) on failure (NOTE: this is very good for using APIs that are not normally going to be using SetLastError)
-#define SC_WIN32_ASSERT7(dHresult, dMessageOnFailure) do { if (!((long)(dHresult) >= 0)) { dFunctionOnFailure(); sc_assert_win32_special(#dHresult, dMessageOnFailure, __LINE__, __FILE__, __func__, dHresult); } } while(0)
+#define SC_WIN32_ASSERT7(dHresult, dMessageOnFailure) do { if (!((long)(dHresult) >= 0)) { sc_assert_win32_special(#dHresult, dMessageOnFailure, __LINE__, __FILE__, __func__, dHresult); } } while(0)
 #else
 // Same as SC_WIN32_ASSERT2 but logs info about the HRESULT's data (not false / true state only on newer platforms) on failure (NOTE: this is very good for using APIs that are not normally going to be using SetLastError)
 #define SC_WIN32_ASSERT6(dHresult) do {} while(0)

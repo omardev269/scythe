@@ -138,6 +138,21 @@ bool sc_window_should_close(SC_HWINDOW ahWindow)
 	return p_Window->m_ShouldClose;
 }
 
+void* sc_window_get_native_handle(SC_HWINDOW ahWindow)
+{
+	struct Window* p_Window = (struct Window*)ahWindow.ptr;
+	SC_ASSERT0(p_Window != NULL);
+	return (void*)p_Window->h_Window;
+}
+
+// the backend in this case IS the operating system so it is the same as the "native" handle getter
+void* sc_window_get_backend_handle(SC_HWINDOW ahWindow)
+{
+	struct Window* p_Window = (struct Window*)ahWindow.ptr;
+	SC_ASSERT0(p_Window != NULL);
+	return (void*)p_Window->h_Window;
+}
+
 void* sc_get_native_system_handle(SC_HWINDOW ahWindow)
 {
 	struct Window* p_Window = (struct Window*)ahWindow.ptr;

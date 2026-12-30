@@ -5,33 +5,111 @@
 #include <core/com_helpers.h>
 bool scythe::D3D11GraphicsDevice::Create(SC_HWINDOW ahWindow)
 {
+	// zeroify for Dismiss()
+	h_Direct3d11 = NULL;
+	i_Device = NULL;
+	i_Context = NULL;
+	i_DxgiAdapter = NULL;
+	i_DxgiDevice = NULL;
+	i_DxgiFactory = NULL;
+	i_DxgiSwapChain = NULL;
+	i_RenderTargetView = NULL;
+	i_AlbedoConstantBuffer = NULL;
+	i_AlbedoInputLayout = NULL;
+	i_AlbedoPixelShader = NULL;
+	i_AlbedoVertexShader = NULL;
+	// set other defaults
+	m_Vsync = false;
+	m_BackgroundColor[0] = 0.4;
+	m_BackgroundColor[1] = 0.6;
+	m_BackgroundColor[2] = 1.0;
+	m_BackgroundColor[3] = 1.0;
+	// -
 	SC_DISMISS_ON_FAILURE(ahWindow.ptr != NULL);
 	// loading the Direct3D11 DLL
 	h_Direct3d11 = LoadLibraryA("d3d11.dll");
 	SC_DISMISS_ON_FAILURE_STANDARD_WIN32(h_Direct3d11 != NULL);
+	// getting the D3D11CreateDevice's address
+	PFN_D3D11_CREATE_DEVICE h_D3D11CreateDevice = (PFN_D3D11_CREATE_DEVICE)GetProcAddress(h_Direct3d11, "D3D11CreateDevice");
 	// creating the device and context
+	uint32 m_Flags = 0;
+	D3D_FEATURE_LEVEL m_WantedFeatureLevels[3] = {
+		D3D_FEATURE_LEVEL_10_0,
+		D3D_FEATURE_LEVEL_10_1,
+		D3D_FEATURE_LEVEL_11_0
+	};
+	// 1: try with the debug layer
+	// 2: try without the debug layer but still with hardware
+	// 3: try with warp
+	// 4: fail
 #ifdef SC_DEBUG
-	if (FAILED())
+	if (FAILED(h_D3D11CreateDevice(NULL, D3D_DRIVER_TYPE_HARDWARE, NULL, m_Flags | D3D11_CREATE_DEVICE_DEBUG, m_WantedFeatureLevels, 3, D3D11_SDK_VERSION, &i_Device, &m_FeatureLevel, &i_Context)))
 	{
-		SC_LOG
-#endif
-
+		SC_LOG("Debug features unavailable");
+#endif // SC_DEBUG
+		if (FAILED(h_D3D11CreateDevice(NULL, D3D_DRIVER_TYPE_HARDWARE, NULL, m_Flags, m_WantedFeatureLevels, 3, D3D11_SDK_VERSION, &i_Device, &m_FeatureLevel, &i_Context)))
+		{
+			SC_LOG("Hardware acceleration disabled");
+			SC_DISMISS_ON_FAILURE_HRESULT(h_D3D11CreateDevice(NULL, D3D_DRIVER_TYPE_WARP, NULL, m_Flags | D3D11_CREATE_DEVICE_DEBUG, m_WantedFeatureLevels, 3, D3D11_SDK_VERSION, &i_Device, &m_FeatureLevel, &i_Context));
+		}
 #ifdef SC_DEBUG
 	}
-#endif
+#endif // SC_DEBUG
+	// check MSAA support
+	// 2x
+	i_Device->CheckMultisampleQualityLevels(DXGI_FORMAT_R8G8B8A8_UNORM, 2, (UINT*)&m_MsaaQualityLevel2);
+	m_Msaa2xAllowed = m_MsaaQualityLevel2 > 0;
+	// 4x - in some scenarios 4x is supported but not 2x i think
+	i_Device->CheckMultisampleQualityLevels(DXGI_FORMAT_R8G8B8A8_UNORM, 4, (UINT*)&m_MsaaQualityLevel4);
+	m_Msaa4xAllowed = m_MsaaQualityLevel4 > 0;
+	// 8x
+	i_Device->CheckMultisampleQualityLevels(DXGI_FORMAT_R8G8B8A8_UNORM, 8, (UINT*)&m_MsaaQualityLevel8);
+	m_Msaa8xAllowed = m_MsaaQualityLevel8 > 0;
+	// retrieve the swapchain
+	SC_DISMISS_ON_FAILURE_HRESULT(i_Device->QueryInterface(__uuidof(IDXGIDevice), (void**)&i_DxgiDevice));
+	SC_DISMISS_ON_FAILURE_HRESULT(i_DxgiDevice->GetParent(__uuidof(IDXGIAdapter), (void**)&i_DxgiAdapter));
+	SC_DISMISS_ON_FAILURE_HRESULT(i_DxgiAdapter->GetParent(__uuidof(IDXGIFactory), (void**)&i_DxgiFactory));
+	DXGI_SWAP_CHAIN_DESC m_SwapChainDesc;
+	memset(&m_SwapChainDesc, 0, sizeof(DXGI_SWAP_CHAIN_DESC));
+	m_SwapChainDesc.BufferCount = 1; /* TODO: add flip-model rendering */
+	m_SwapChainDesc.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+	m_SwapChainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+	// m_SwapChainDesc.Flags = DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING;
+	h_Window = ahWindow;
+	h_WindowWin32 = (HWND)sc_window_get_native_handle(h_Window);
+	m_SwapChainDesc.OutputWindow = h_WindowWin32;
+	m_SwapChainDesc.SampleDesc.Count = 1;
+	m_SwapChainDesc.Windowed = TRUE;
+	SC_DISMISS_ON_FAILURE_HRESULT(i_DxgiFactory->CreateSwapChain(i_Device, &m_SwapChainDesc, &i_DxgiSwapChain));
+	// create an RTV for the swapchain's backbuffer
+	ID3D11Texture2D* i_Backbuffer;
+	SC_DISMISS_ON_FAILURE_HRESULT(i_DxgiSwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&i_Backbuffer));
+	SC_DISMISS_ON_FAILURE_HRESULT(i_Device->CreateRenderTargetView(i_Backbuffer, NULL, &i_RenderTargetView));
+	i_Backbuffer->Release(); /* this side of the app doesn't need it anymore, release it */
 	return true; /* succeeded */
 }
 
 void scythe::D3D11GraphicsDevice::BeginFrame()
 {
+	i_Context->ClearRenderTargetView(i_RenderTargetView, m_BackgroundColor);
+	i_Context->OMSetRenderTargets(1, &i_RenderTargetView, NULL);
 }
 
 void scythe::D3D11GraphicsDevice::EndFrame()
 {
+	// SC_WIN32_ASSERT6(i_DxgiSwapChain->Present(m_Vsync, DXGI_PRESENT_ALLOW_TEARING));
+	SC_WIN32_ASSERT6(i_DxgiSwapChain->Present(m_Vsync, 0));
 }
 
 void scythe::D3D11GraphicsDevice::Dismiss()
 {
+	SC_RELEASE_ON_NON_NULL(i_RenderTargetView);
+	SC_RELEASE_ON_NON_NULL(i_DxgiSwapChain);
+	SC_RELEASE_ON_NON_NULL(i_DxgiFactory);
+	SC_RELEASE_ON_NON_NULL(i_DxgiAdapter);
+	SC_RELEASE_ON_NON_NULL(i_DxgiDevice);
+	SC_RELEASE_ON_NON_NULL(i_Context);
+	SC_RELEASE_ON_NON_NULL(i_Device);
 	if (h_Direct3d11)
 	{
 		FreeLibrary(h_Direct3d11);
