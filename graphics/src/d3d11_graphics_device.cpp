@@ -85,7 +85,7 @@ bool scythe::D3D11GraphicsDevice::Create(SC_HWINDOW ahWindow)
 	ID3D11Texture2D* i_Backbuffer;
 	SC_DISMISS_ON_FAILURE_HRESULT(i_DxgiSwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&i_Backbuffer));
 	SC_DISMISS_ON_FAILURE_HRESULT(i_Device->CreateRenderTargetView(i_Backbuffer, NULL, &i_RenderTargetView));
-	i_Backbuffer->Release(); /* this side of the app doesn't need it anymore, release it */
+	i_Backbuffer->Release(); /* this side of the app doesn't need it anymore; release it */
 	return true; /* succeeded */
 }
 
