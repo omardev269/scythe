@@ -11,6 +11,8 @@ namespace scythe
 		virtual bool Create(SC_HWINDOW ahWindow) = 0;
 		virtual void BeginFrame() = 0;
 		virtual void EndFrame() = 0;
+		virtual void SetVSync(uint32 aVsync) = 0;
+		virtual void SetBackgroundColor(float aBackgroundColor[4]) = 0;
 		// handles memory freeing of the class' internal data
 		virtual void Dismiss() = 0;
 	};

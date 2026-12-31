@@ -30,15 +30,13 @@ namespace scythe
 		HWND h_WindowWin32;
 		uint32 m_Vsync;
 		float32 m_BackgroundColor[4];
-		// test
-		ID3D11VertexShader* i_AlbedoVertexShader;
-		ID3D11PixelShader* i_AlbedoPixelShader;
-		ID3D11InputLayout* i_AlbedoInputLayout;
-		ID3D11Buffer* i_AlbedoConstantBuffer;
-		ID3D11Buffer* i_TestVertexBuffer;
+		uint32 m_WindowSizeX;
+		uint32 m_WindowSizeY;
 		bool Create(SC_HWINDOW ahWindow) override;
 		void BeginFrame() override;
 		void EndFrame() override;
+		void SetVSync(uint32 aVsync) override;
+		void SetBackgroundColor(float aBackgroundColor[4]) override;
 		void Dismiss() override;
 	};
 }

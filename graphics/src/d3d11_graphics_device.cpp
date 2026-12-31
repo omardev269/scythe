@@ -3,6 +3,7 @@
 #ifdef SC_ALLOW_D3D11
 #include <core/win32_debug.h>
 #include <core/com_helpers.h>
+
 bool scythe::D3D11GraphicsDevice::Create(SC_HWINDOW ahWindow)
 {
 	// zeroify for Dismiss()
@@ -14,10 +15,6 @@ bool scythe::D3D11GraphicsDevice::Create(SC_HWINDOW ahWindow)
 	i_DxgiFactory = NULL;
 	i_DxgiSwapChain = NULL;
 	i_RenderTargetView = NULL;
-	i_AlbedoConstantBuffer = NULL;
-	i_AlbedoInputLayout = NULL;
-	i_AlbedoPixelShader = NULL;
-	i_AlbedoVertexShader = NULL;
 	// set other defaults
 	m_Vsync = false;
 	m_BackgroundColor[0] = 0.4;
@@ -86,6 +83,11 @@ bool scythe::D3D11GraphicsDevice::Create(SC_HWINDOW ahWindow)
 	SC_DISMISS_ON_FAILURE_HRESULT(i_DxgiSwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&i_Backbuffer));
 	SC_DISMISS_ON_FAILURE_HRESULT(i_Device->CreateRenderTargetView(i_Backbuffer, NULL, &i_RenderTargetView));
 	i_Backbuffer->Release(); /* this side of the app doesn't need it anymore; release it */
+	// get the window size to check if the window was resized
+	RECT m_Rect;
+	GetClientRect(h_WindowWin32, &m_Rect);
+	m_WindowSizeX = m_Rect.right - m_Rect.left;
+	m_WindowSizeY = m_Rect.bottom - m_Rect.top;
 	return true; /* succeeded */
 }
 
@@ -99,6 +101,15 @@ void scythe::D3D11GraphicsDevice::EndFrame()
 {
 	// SC_WIN32_ASSERT6(i_DxgiSwapChain->Present(m_Vsync, DXGI_PRESENT_ALLOW_TEARING));
 	SC_WIN32_ASSERT6(i_DxgiSwapChain->Present(m_Vsync, 0));
+}
+
+void scythe::D3D11GraphicsDevice::SetVSync(uint32 aVsync)
+{
+	m_Vsync = aVsync;
+}
+void scythe::D3D11GraphicsDevice::SetBackgroundColor(float aBackgroundColor[4])
+{
+	memcpy(m_BackgroundColor, aBackgroundColor, 16); /* you can't just = a C array */
 }
 
 void scythe::D3D11GraphicsDevice::Dismiss()
