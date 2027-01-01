@@ -88,6 +88,7 @@ bool scythe::D3D11GraphicsDevice::Create(SC_HWINDOW ahWindow)
 	GetClientRect(h_WindowWin32, &m_Rect);
 	m_WindowSizeX = m_Rect.right - m_Rect.left;
 	m_WindowSizeY = m_Rect.bottom - m_Rect.top;
+	
 	return true; /* succeeded */
 }
 
@@ -95,6 +96,19 @@ void scythe::D3D11GraphicsDevice::BeginFrame()
 {
 	i_Context->ClearRenderTargetView(i_RenderTargetView, m_BackgroundColor);
 	i_Context->OMSetRenderTargets(1, &i_RenderTargetView, NULL);
+	{
+		RECT m_Rect;
+		GetClientRect(h_WindowWin32, &m_Rect);
+		uint32 m_WindowSizeXNew = m_Rect.right - m_Rect.left;
+		uint32 m_WindowSizeYNew = m_Rect.bottom - m_Rect.top;
+		if (m_WindowSizeX != m_WindowSizeXNew || m_WindowSizeY != m_WindowSizeYNew)
+		{
+			if (m_WindowSizeXNew == 0 && m_WindowSizeYNew == 0)
+			{
+				SC_LOG("Window minimized");
+			}
+		}
+	}
 }
 
 void scythe::D3D11GraphicsDevice::EndFrame()
