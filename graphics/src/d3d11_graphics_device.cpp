@@ -16,7 +16,12 @@ bool scythe::D3D11GraphicsDevice::Create(SC_HWINDOW ahWindow)
 	i_DxgiSwapChain = NULL;
 	i_RenderTargetView = NULL;
 	// set other defaults
+	m_ResizedThisFrame = false;
+	m_IsWindowMaximizedThisFrameNew = false;
+	m_IsWindowMinimized = false;
+	m_IsWindowMinimizedThisFrameNew = false;
 	m_Vsync = false;
+	m_IsWindowMinimized = false;
 	m_BackgroundColor[0] = 0.4;
 	m_BackgroundColor[1] = 0.6;
 	m_BackgroundColor[2] = 1.0;
@@ -88,14 +93,18 @@ bool scythe::D3D11GraphicsDevice::Create(SC_HWINDOW ahWindow)
 	GetClientRect(h_WindowWin32, &m_Rect);
 	m_WindowSizeX = m_Rect.right - m_Rect.left;
 	m_WindowSizeY = m_Rect.bottom - m_Rect.top;
-	
 	return true; /* succeeded */
 }
 
 void scythe::D3D11GraphicsDevice::BeginFrame()
 {
-	i_Context->ClearRenderTargetView(i_RenderTargetView, m_BackgroundColor);
-	i_Context->OMSetRenderTargets(1, &i_RenderTargetView, NULL);
+	// resetting per frame state
+	{
+		m_ResizedThisFrame = false;
+		m_IsWindowMinimizedThisFrameNew = false;
+		m_IsWindowMaximizedThisFrameNew = false;
+	}
+	// window state update checking
 	{
 		RECT m_Rect;
 		GetClientRect(h_WindowWin32, &m_Rect);
@@ -105,9 +114,43 @@ void scythe::D3D11GraphicsDevice::BeginFrame()
 		{
 			if (m_WindowSizeXNew == 0 && m_WindowSizeYNew == 0)
 			{
-				SC_LOG("Window minimized");
+				if (!m_IsWindowMinimized)
+				{
+					m_IsWindowMinimizedThisFrameNew = true;
+					SC_LOG("Window minimized");
+					m_IsWindowMinimized = true;
+				}
+			}
+			else
+			{
+				SC_LOG("Window resized from %d w %d h to %d w %d h", m_WindowSizeX, m_WindowSizeY, m_WindowSizeXNew, m_WindowSizeYNew);
+				m_WindowSizeX = m_WindowSizeXNew;
+				m_WindowSizeY = m_WindowSizeYNew;
+				m_ResizedThisFrame = true;
 			}
 		}
+		if (m_IsWindowMinimized)
+		{
+			if (m_WindowSizeXNew == 0 && m_WindowSizeYNew == 0)
+			{
+
+			}
+			else
+			{
+				m_IsWindowMaximizedThisFrameNew = true;
+				SC_LOG("Window maximized");
+				m_IsWindowMinimized = false;
+			}
+		}
+	}
+	// treating resizes
+	{
+
+	}
+	// general state setting
+	{
+		i_Context->ClearRenderTargetView(i_RenderTargetView, m_BackgroundColor);
+		i_Context->OMSetRenderTargets(1, &i_RenderTargetView, NULL);
 	}
 }
 
@@ -124,6 +167,26 @@ void scythe::D3D11GraphicsDevice::SetVSync(uint32 aVsync)
 void scythe::D3D11GraphicsDevice::SetBackgroundColor(float aBackgroundColor[4])
 {
 	memcpy(m_BackgroundColor, aBackgroundColor, 16); /* you can't just = a C array */
+}
+
+bool scythe::D3D11GraphicsDevice::IsWindowMinimized()
+{
+	return m_IsWindowMinimized;
+}
+
+bool scythe::D3D11GraphicsDevice::IsWindowMinimizedEvent()
+{
+	return m_IsWindowMinimizedThisFrameNew;
+}
+
+bool scythe::D3D11GraphicsDevice::IsWindowMaximizedEvent()
+{
+	return m_IsWindowMaximizedThisFrameNew;
+}
+
+bool scythe::D3D11GraphicsDevice::IsWindowResized()
+{
+	return m_ResizedThisFrame;
 }
 
 void scythe::D3D11GraphicsDevice::Dismiss()

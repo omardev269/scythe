@@ -107,6 +107,18 @@ typedef double float64;
 #ifdef SC_MSVC
 #pragma endregion
 #endif // SC_MSVC
+#ifdef SC_MSVC
+#define SC_INLINEFUNCHELPER __forceinline
+#else
+#define SC_INLINEFUNCHELPER inline
+#endif // SC_MSVC
+#ifdef SC_DEBUG
+#define SC_SPECIALSTATIC static
+#define SC_INLINEFUNC inline
+#else
+#define SC_SPECIALSTATIC static SC_INLINEFUNCHELPER
+#define SC_INLINEFUNC SC_INLINEFUNCHELPER
+#endif // SC_DEBUG
 #ifdef __cplusplus
 #define SC_C_CODE_START extern "C" {
 #define SC_C_CODE_STOP }

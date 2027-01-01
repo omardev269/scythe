@@ -32,11 +32,19 @@ namespace scythe
 		float32 m_BackgroundColor[4];
 		uint32 m_WindowSizeX;
 		uint32 m_WindowSizeY;
+		bool m_IsWindowMinimized;
+		bool m_IsWindowMinimizedThisFrameNew;
+		bool m_IsWindowMaximizedThisFrameNew;
+		bool m_ResizedThisFrame;
 		bool Create(SC_HWINDOW ahWindow) override;
 		void BeginFrame() override;
 		void EndFrame() override;
 		void SetVSync(uint32 aVsync) override;
 		void SetBackgroundColor(float aBackgroundColor[4]) override;
+		bool IsWindowMinimized() override;
+		bool IsWindowMinimizedEvent() override;
+		bool IsWindowMaximizedEvent() override;
+		bool IsWindowResized() override;
 		void Dismiss() override;
 	};
 }

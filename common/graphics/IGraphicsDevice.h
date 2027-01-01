@@ -13,6 +13,7 @@
 * To serve data directly related to the window being used
 * To serve data directly related to the physical graphics device being used and modify its state when requested
 * IMPORTANT NOTE: All child interfaces from IGraphicsDevice MUST not be classes - rather struct interfaces to facilitate getting necessary information
+* ANOTHER IMPORTANT NOTE FOR ALL IGraphicsDevice CHILDREN: Any platform presumption must be after a presumption comment inserted by the writer of the presumption (// PRESUMPTION: [your presumption])
 */
 
 namespace scythe
@@ -25,7 +26,14 @@ namespace scythe
 		virtual void EndFrame() = 0;
 		virtual void SetVSync(uint32 aVsync) = 0;
 		virtual void SetBackgroundColor(float aBackgroundColor[4]) = 0;
-		// handles memory freeing of the class' internal data
+		virtual bool IsWindowMinimized() = 0;
+		// NOTE: Reset per frame to false
+		virtual bool IsWindowMinimizedEvent() = 0;
+		// NOTE: Reset per frame to false
+		virtual bool IsWindowMaximizedEvent() = 0;
+		// NOTE: Does not return true if the window is maximized or minimized, reset per frame to false
+		virtual bool IsWindowResized() = 0;
+		// handles memory freeing of the class' internal data (via delete this; preferably)
 		virtual void Dismiss() = 0;
 	};
 	// Input: 
