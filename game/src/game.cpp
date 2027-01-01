@@ -1,4 +1,4 @@
-// BismIllahIRRahmaanIRRaheem
+// In God's Name
 
 #include <root/game_exposers.h>
 #include <root/profiling.h>

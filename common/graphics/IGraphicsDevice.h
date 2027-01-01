@@ -1,4 +1,4 @@
-// BismIllahIRRahmaanIRRaheem
+// In God's Name
 #pragma once
 #include <graphics/coredef.h>
 #include <core/window.h>

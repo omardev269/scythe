@@ -1,4 +1,4 @@
-// BismIllahIRRahmaanIRRaheem
+// In God's Name
 #pragma once
 #include <core/coredef.h>
 SC_C_CODE_START

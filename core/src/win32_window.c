@@ -1,4 +1,4 @@
-// BismIllahIRRahmaanIRRaheem
+// In God's Name
 
 #include <core/window.h>
 #ifdef SC_WIN32

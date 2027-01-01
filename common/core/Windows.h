@@ -1,4 +1,4 @@
-// BismIllahIRRahmaanIRRaheem
+// In God's Name
 #pragma once
 #include <core/coredef.h>
 #ifdef SC_WIN32

@@ -1,4 +1,4 @@
-// BismIllahIRRahmaanIRRaheem
+// In God's Name
 #include <core/debug.h>
 #include <core/stdio.h>
 #include <core/stdlib.h>

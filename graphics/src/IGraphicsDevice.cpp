@@ -1,4 +1,4 @@
-// BismIllahIRRahmaanIRRaheem
+// In God's Name
 #include <graphics/IGraphicsDevice.h>
 #ifdef SC_ALLOW_D3D11
 #include "d3d11_graphics_device.h"

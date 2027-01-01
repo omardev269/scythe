@@ -1,4 +1,4 @@
-// BismIllahIRRahmaanIRRaheem
+// In God's Name
 #pragma once
 #include <graphics/IGraphicsDevice.h>
 #ifdef SC_ALLOW_D3D11

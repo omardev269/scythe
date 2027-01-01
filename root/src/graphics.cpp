@@ -1,4 +1,4 @@
-// BismIllahIRRahmaanIRRaheem
+// In God's Name
 
 #include <root/graphics.h>
 #include <graphics/IGraphicsDevice.h>

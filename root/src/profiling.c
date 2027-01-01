@@ -1,4 +1,4 @@
-// BismIllahIRRahmaanIRRaheem
+// In God's Name
 #include <root/profiling.h>
 #include <core/time.h>
 
