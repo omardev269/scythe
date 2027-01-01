@@ -164,6 +164,7 @@ void scythe::D3D11GraphicsDevice::SetVSync(uint32 aVsync)
 {
 	m_Vsync = aVsync;
 }
+
 void scythe::D3D11GraphicsDevice::SetBackgroundColor(float aBackgroundColor[4])
 {
 	memcpy(m_BackgroundColor, aBackgroundColor, 16); /* you can't just = a C array */
