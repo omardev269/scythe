@@ -11,12 +11,14 @@ void sc_time_start()
 {
 	/* https://learn.microsoft.com/en-us/windows/win32/api/profileapi/nf-profileapi-queryperformancefrequency?devlangs=cpp&f1url=%3FappId%3DDev16IDEF1%26l%3DEN-US%26k%3Dk(PROFILEAPI%2FQueryPerformanceFrequency);k(QueryPerformanceFrequency);k(SolutionItemsProject);k(DevLang-C%2B%2B);k(TargetOS-Windows)%26rd%3Dtrue */
 	/* If the installed hardware supports a high-resolution performance counter, the return value is nonzero. */
-	SC_WIN32_ASSERT0(QueryPerformanceFrequency(&g_Frequency) != 0); 
+	BOOL m_Result = QueryPerformanceFrequency(&g_Frequency);
+	SC_WIN32_ASSERT0(m_Result != 0);
 	LARGE_INTEGER m_LargeIntegerStartTime;
 	
 	/* https://learn.microsoft.com/en-us/windows/win32/api/profileapi/nf-profileapi-queryperformancecounter?devlangs=cpp&f1url=%3FappId%3DDev16IDEF1%26l%3DEN-US%26k%3Dk(PROFILEAPI%2FQueryPerformanceCounter);k(QueryPerformanceCounter);k(SolutionItemsProject);k(DevLang-C%2B%2B);k(TargetOS-Windows)%26rd%3Dtrue */
 	/* If the function succeeds, the return value is nonzero */
-	SC_WIN32_ASSERT0(QueryPerformanceCounter(&m_LargeIntegerStartTime) != 0);
+	m_Result = QueryPerformanceCounter(&m_LargeIntegerStartTime);
+	SC_WIN32_ASSERT0(m_Result != 0);
 
 	g_StartTime = m_LargeIntegerStartTime.QuadPart;
 	g_StartTime /= g_Frequency.QuadPart; 

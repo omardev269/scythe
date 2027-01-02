@@ -81,9 +81,9 @@ SC_HWINDOW sc_window_create(struct SC_WINDOW_DESC* apWindowDesc)
 		WNDCLASSA m_WindowClass;
 		ZeroMemory(&m_WindowClass, sizeof(WNDCLASSA));
 		m_WindowClass.style = CS_VREDRAW | CS_HREDRAW | CS_OWNDC;
+		char m_ClassName[256]; /* https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-wndclassa: The maximum length for lpszClassName is 256. If lpszClassName is greater than the maximum length, the RegisterClass function will fail */
 		// class name
 		{
-			char m_ClassName[256]; /* https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-wndclassa: The maximum length for lpszClassName is 256. If lpszClassName is greater than the maximum length, the RegisterClass function will fail */
 			snprintf(m_ClassName, sizeof(m_ClassName), "scythe_win32_class_%lld", InterlockedIncrement64(&g_NumberClassesByThisFile));
 			m_WindowClass.lpszClassName = m_ClassName;
 		}

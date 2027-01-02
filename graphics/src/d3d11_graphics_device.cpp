@@ -36,9 +36,9 @@ bool scythe::D3D11GraphicsDevice::Create(SC_HWINDOW ahWindow)
 	// creating the device and context
 	uint32 m_Flags = 0;
 	D3D_FEATURE_LEVEL m_WantedFeatureLevels[3] = {
-		D3D_FEATURE_LEVEL_10_0,
+		D3D_FEATURE_LEVEL_11_0,
 		D3D_FEATURE_LEVEL_10_1,
-		D3D_FEATURE_LEVEL_11_0
+		D3D_FEATURE_LEVEL_10_0,
 	};
 	// 1: try with the debug layer
 	// 2: try without the debug layer but still with hardware
@@ -52,7 +52,7 @@ bool scythe::D3D11GraphicsDevice::Create(SC_HWINDOW ahWindow)
 		if (FAILED(h_D3D11CreateDevice(NULL, D3D_DRIVER_TYPE_HARDWARE, NULL, m_Flags, m_WantedFeatureLevels, 3, D3D11_SDK_VERSION, &i_Device, &m_FeatureLevel, &i_Context)))
 		{
 			SC_LOG("Hardware acceleration disabled");
-			SC_DISMISS_ON_FAILURE_HRESULT(h_D3D11CreateDevice(NULL, D3D_DRIVER_TYPE_WARP, NULL, m_Flags | D3D11_CREATE_DEVICE_DEBUG, m_WantedFeatureLevels, 3, D3D11_SDK_VERSION, &i_Device, &m_FeatureLevel, &i_Context));
+			SC_DISMISS_ON_FAILURE_HRESULT(h_D3D11CreateDevice(NULL, D3D_DRIVER_TYPE_WARP, NULL, m_Flags, m_WantedFeatureLevels, 3, D3D11_SDK_VERSION, &i_Device, &m_FeatureLevel, &i_Context));
 		}
 #ifdef SC_DEBUG
 	}
@@ -160,13 +160,16 @@ void scythe::D3D11GraphicsDevice::BeginFrame()
 				m_SwapChainDesc.OutputWindow = h_WindowWin32;
 				m_SwapChainDesc.SampleDesc.Count = 1;
 				m_SwapChainDesc.Windowed = TRUE;
-				SC_WIN32_ASSERT6(i_DxgiFactory->CreateSwapChain(i_Device, &m_SwapChainDesc, &i_DxgiSwapChain));
+				HRESULT h_Result = i_DxgiFactory->CreateSwapChain(i_Device, &m_SwapChainDesc, &i_DxgiSwapChain);
+				SC_WIN32_ASSERT6(h_Result);
 			}
 			// RTV creation
 			{
 				ID3D11Texture2D* i_Backbuffer;
-				SC_WIN32_ASSERT6(i_DxgiSwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&i_Backbuffer));
-				SC_WIN32_ASSERT6(i_Device->CreateRenderTargetView(i_Backbuffer, NULL, &i_RenderTargetView));
+				HRESULT h_Result = i_DxgiSwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&i_Backbuffer);
+				SC_WIN32_ASSERT6(h_Result);
+				h_Result = i_Device->CreateRenderTargetView(i_Backbuffer, NULL, &i_RenderTargetView);
+				SC_WIN32_ASSERT6(h_Result);
 				i_Backbuffer->Release(); /* this side of the app doesn't need it anymore; release it */
 			}
 		}
@@ -181,7 +184,8 @@ void scythe::D3D11GraphicsDevice::BeginFrame()
 void scythe::D3D11GraphicsDevice::EndFrame()
 {
 	// SC_WIN32_ASSERT6(i_DxgiSwapChain->Present(m_Vsync, DXGI_PRESENT_ALLOW_TEARING));
-	SC_WIN32_ASSERT6(i_DxgiSwapChain->Present(m_Vsync, 0));
+	HRESULT h_Result = i_DxgiSwapChain->Present(m_Vsync, 0);
+	SC_WIN32_ASSERT6(h_Result);
 }
 
 void scythe::D3D11GraphicsDevice::SetVSync(uint32 aVsync)
