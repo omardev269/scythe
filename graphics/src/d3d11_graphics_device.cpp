@@ -145,7 +145,31 @@ void scythe::D3D11GraphicsDevice::BeginFrame()
 	}
 	// treating resizes
 	{
-
+		if (m_ResizedThisFrame)
+		{
+			i_RenderTargetView->Release(); /* guaranteed to be valid */
+			i_DxgiSwapChain->Release(); /* guaranteed to be valid */
+			// swapchain creation
+			{
+				DXGI_SWAP_CHAIN_DESC m_SwapChainDesc;
+				memset(&m_SwapChainDesc, 0, sizeof(DXGI_SWAP_CHAIN_DESC));
+				m_SwapChainDesc.BufferCount = 1; /* TODO: add flip-model rendering */
+				m_SwapChainDesc.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+				m_SwapChainDesc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+				// m_SwapChainDesc.Flags = DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING;
+				m_SwapChainDesc.OutputWindow = h_WindowWin32;
+				m_SwapChainDesc.SampleDesc.Count = 1;
+				m_SwapChainDesc.Windowed = TRUE;
+				SC_WIN32_ASSERT6(i_DxgiFactory->CreateSwapChain(i_Device, &m_SwapChainDesc, &i_DxgiSwapChain));
+			}
+			// RTV creation
+			{
+				ID3D11Texture2D* i_Backbuffer;
+				SC_WIN32_ASSERT6(i_DxgiSwapChain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void**)&i_Backbuffer));
+				SC_WIN32_ASSERT6(i_Device->CreateRenderTargetView(i_Backbuffer, NULL, &i_RenderTargetView));
+				i_Backbuffer->Release(); /* this side of the app doesn't need it anymore; release it */
+			}
+		}
 	}
 	// general state setting
 	{
