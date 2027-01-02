@@ -41,7 +41,7 @@ bool scythe::D3D11GraphicsDevice::Create(SC_HWINDOW ahWindow)
 		D3D_FEATURE_LEVEL_10_0,
 	};
 	// 1: try with the debug layer
-	// 2: try without the debug layer but still with hardware
+	// 2: try without the debug layer but still with hardware acceleration
 	// 3: try with warp
 	// 4: fail
 #ifdef SC_DEBUG

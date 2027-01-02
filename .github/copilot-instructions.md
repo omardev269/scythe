@@ -1,4 +1,4 @@
-# scythe editing rules (for both humans and AI)
+# scythe editing rules (for AI)
 
 * For abstractions, if the abstraction function is to be called at 2-15 callsites in one TU, use SC\_SPECIALSTATIC.
 * If it is used across multiple TUs and it is appropriate to put it in an existing header, do not use special static; rather, use SC\_INLINEFUNC.
